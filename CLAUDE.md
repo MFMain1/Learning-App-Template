@@ -1,0 +1,21 @@
+# Notes for Claude
+
+This repository is a subject learning app built from MFMain1/Learning-App-Template (an offline iPhone PWA: Vite, React, Tailwind, vite-plugin-pwa, idb-keyval, lucide-react, KaTeX). README.md documents the architecture and the lesson JSON. NEW_SUBJECT.md is the setup checklist for a new subject.
+
+## Where things go
+
+- Subject content and settings live only in `src/subject/` (config.js, theme.css, icons.js, sims/, diagrams/, data/) and the icons in `public/`. Change these freely for the subject.
+- Everything else is the engine, shared by every subject app. Do not put subject words, colors or content in it; read them from `src/utils/subject.js` instead. If an engine change is needed, keep it generic and say so in the pull request, so it can be copied into the template and the other apps.
+- New question formats are plug-ins in `src/questions/` (README, "Adding a question type"). The lesson and exam players do not change for a new format.
+
+## Rules
+
+- Run `npm run check` until it passes, then `npm run build`, before every pull request. The check enforces the lesson design and the rules in `config.rules`.
+- Never change `config.id` once the app is in use (it names the on-device database), and never rename a graded question id that has shipped (it is the spaced-review key).
+- Writing in lessons and docs: American English, no em dashes or double hyphens, none of the banned words in `config.rules.bannedWords`, dates written ddMonyyyy (for example 08Dec2026). Every lesson gets an everyday example and a deep dive with specific chapter pointers; never invent a source, chapter or fact.
+- Numbers in questions are built for mental math.
+- When giving the learner terminal, Git or deployment steps, explain each step plainly.
+
+## Deploying
+
+Work on a branch, open a pull request, and let the learner merge it. Every push to `main` runs `.github/workflows/deploy.yml`, which builds with `BASE_PATH=/<repo-name>/` and publishes to GitHub Pages (Settings, Pages, Source: GitHub Actions; a public repository on a free plan).

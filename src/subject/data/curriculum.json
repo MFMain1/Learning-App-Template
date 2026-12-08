@@ -1,0 +1,51 @@
+{
+ "title": "Sample curriculum",
+ "phases": [
+  {
+   "id": "phase1",
+   "number": 1,
+   "title": "Sample phase: how the app works",
+   "focus": "One worked module that shows every card, question type and exam"
+  },
+  {
+   "id": "phase2",
+   "number": 2,
+   "title": "Your first real phase",
+   "focus": "Planned modules sit here as locked slots until their lessons are written"
+  }
+ ],
+ "modules": [
+  {
+   "id": "module01",
+   "number": 1,
+   "phase": "phase1",
+   "title": "Sample module: Slopes, Vectors and Projectiles",
+   "concepts": "Velocity as a slope, distance as an area, vectors as arrows with components, projectiles",
+   "mathRefresher": "Derivatives as slopes, integrals as accumulated area, dimensional analysis",
+   "simulation": "Drag a position graph, vector tips and a launch angle and watch the numbers update",
+   "plannedLessons": 3,
+   "plannedTitles": [
+    "Slopes and areas: velocity from position",
+    "Vectors: arrows with components",
+    "Projectiles and dimensional scaling"
+   ]
+  },
+  {
+   "id": "module02",
+   "number": 2,
+   "phase": "phase2",
+   "title": "Your first module",
+   "concepts": "Replace this slot with the first module of your subject's syllabus",
+   "mathRefresher": "The refresher this module needs, if any",
+   "simulation": "The touch simulation that shows the idea before any symbols",
+   "plannedLessons": 5,
+   "plannedTitles": [
+    "First lesson title",
+    "Second lesson title",
+    "Third lesson title",
+    "Fourth lesson title",
+    "Fifth lesson title"
+   ]
+  }
+ ]
+}
