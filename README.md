@@ -113,10 +113,28 @@ Unfinished work: there is one resume point, for a lesson, a review or an exam. I
    - Number steps (lessons): `plan.numbers`, a list of `{ "ask", "answer", "unit", "line", "hint", "why" }` with optional `setup`, `move`, `accept`, `tolerance`, or `choices`. Stop one step short of the final answer.
    - Exam questions carry no moves or number steps.
 7. Difficulty: `rules.ramp` sets the minimum derivation-first questions per lesson, module and exam for each phase.
-8. Module `exam`: `{ "passMark", "minutes", "questions": [...] }` with at least `rules.moduleExamMin` questions. Each phase with written modules needs `src/subject/data/exams/phaseN.json` (`{ "id", "phase", "passMark", "minutes", "questions" }`) with at least `rules.phaseExamPerModule` questions per written module, each tagged `"module"`.
-9. Every step id is unique across all modules (it is the spaced-repetition key). `<lessonId>-hook` and `<stepId>-math` are reserved. Never rename a graded id once it has shipped, or saved progress for it is lost.
-10. Inline math goes between `$...$`; backslashes are doubled in JSON (`\\frac`).
-11. Run `npm run check`, fix anything it lists, then `npm run build`.
+8. Fresh numbers (optional, keypad and choice questions): a `fresh` block turns a question into a pattern. The app draws new numbers every time it is asked: in each review, on a second look after a miss, when a lesson is repeated and when an exam is retaken. Closing the app keeps the numbers. The id stays the same, so spaced review schedules the skill.
+
+   ```json
+   {
+     "id": "m01-l1-d9",
+     "type": "drill",
+     "fresh": {
+       "numbers": { "a": [12, 89], "b": { "from": 10, "to": 90, "step": 10 }, "c": { "oneOf": [5, 25, 50] } },
+       "let": { "sum": "a + b" },
+       "where": ["a % 10 != 0", "sum < 100"]
+     },
+     "prompt": "What is {{a}} + {{b}}?",
+     "answer": "{{sum}}",
+     "shortcut": "Tens first: {{a - a % 10 + b}}, then {{a % 10}} more is {{sum}}."
+   }
+   ```
+
+   `numbers` lists what is drawn, `let` works out further values in order, and `where` lists rules every draw has to meet, so the answer always comes out clean. Any text in the question, its plan and its sanity check can hold `{{expression}}`, or `{{expression:2}}` for two decimals. Derivations (`plan.derive`) stay as written. Expressions know `+ - * / % ^`, comparisons, `&&`, `||`, brackets and `abs min max floor ceil round sqrt gcd`. The content check draws 300 problems from each pattern and reports any that break a rule, do not fit the keypad or repeat too often. The code is `src/utils/fresh.js`; `m01-l1-f1` in the sample module is a worked example.
+9. Module `exam`: `{ "passMark", "minutes", "questions": [...] }` with at least `rules.moduleExamMin` questions. Each phase with written modules needs `src/subject/data/exams/phaseN.json` (`{ "id", "phase", "passMark", "minutes", "questions" }`) with at least `rules.phaseExamPerModule` questions per written module, each tagged `"module"`.
+10. Every step id is unique across all modules (it is the spaced-repetition key). `<lessonId>-hook` and `<stepId>-math` are reserved. Never rename a graded id once it has shipped, or saved progress for it is lost.
+11. Inline math goes between `$...$`; backslashes are doubled in JSON (`\\frac`).
+12. Run `npm run check`, fix anything it lists, then `npm run build`.
 
 ## Adding a question type
 
