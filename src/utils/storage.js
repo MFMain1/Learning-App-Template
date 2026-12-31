@@ -279,29 +279,44 @@ export function sm2(card, quality, today = dayKey()) {
   }
 }
 
+/**
+ * The card after one more answer. SM-2 spaces reviews by days, so a second right answer on the
+ * same day (repeating a lesson) leaves the schedule alone. A miss always counts.
+ */
+export function reviewCard(card, quality, today = dayKey()) {
+  if (card?.lastReviewed === today && quality >= 3) return card
+  return sm2(card, quality, today)
+}
+
 /** Turns one question's result into an SM-2 quality grade. */
 export function qualityFor({ firstTry, seconds }) {
   if (!firstTry) return 2
   return seconds != null && seconds <= 10 ? 5 : 4
 }
 
-export function getDueQuestionIds(s, today = dayKey(), limit = 15) {
-  return Object.entries(s?.srs ?? {})
-    .filter(([, c]) => c.due && c.due <= today)
+/**
+ * The card lists below take isKnown(questionId): is the question still in the app? Cards of
+ * questions that an update removed stay in the save, but are never due and never fill a review.
+ */
+const cardsOf = (s, isKnown) => Object.entries(s?.srs ?? {}).filter(([id, c]) => c.due && isKnown(id))
+
+export function getDueQuestionIds(s, isKnown, today = dayKey(), limit = 15) {
+  return cardsOf(s, isKnown)
+    .filter(([, c]) => c.due <= today)
     .sort((a, b) => a[1].due.localeCompare(b[1].due) || a[1].ef - b[1].ef)
     .slice(0, limit)
     .map(([id]) => id)
 }
 
-export function countDue(s, today = dayKey()) {
-  return Object.values(s?.srs ?? {}).filter((c) => c.due && c.due <= today).length
+export function countDue(s, isKnown, today = dayKey()) {
+  return cardsOf(s, isKnown).filter(([, c]) => c.due <= today).length
 }
 
 /** The next day (after today) on which at least one card is due, or null. */
-export function nextDueDay(s, today = dayKey()) {
-  const future = Object.values(s?.srs ?? {})
-    .map((c) => c.due)
-    .filter((d) => d && d > today)
+export function nextDueDay(s, isKnown, today = dayKey()) {
+  const future = cardsOf(s, isKnown)
+    .map(([, c]) => c.due)
+    .filter((d) => d > today)
     .sort()
   return future[0] ?? null
 }
@@ -371,7 +386,7 @@ export function recordSessionComplete({ mode, moduleId, lessonId, title, started
 
     for (const r of results) {
       const prev = s.srs[r.questionId]
-      s.srs[r.questionId] = { moduleId: r.moduleId, lessonId: r.lessonId, ...sm2(prev, qualityFor(r), today) }
+      s.srs[r.questionId] = { moduleId: r.moduleId, lessonId: r.lessonId, ...reviewCard(prev, qualityFor(r), today) }
     }
 
     if (mode === 'lesson') {

@@ -14,7 +14,8 @@ import LessonPlayer from './components/LessonPlayer.jsx'
 import ExamPlayer from './components/ExamPlayer.jsx'
 import ConfirmSheet from './components/ui/ConfirmSheet.jsx'
 import { subscribe, getSnapshot, saveSessionPointer, getDueQuestionIds, dayKey } from './utils/storage.js'
-import { getModule, getLesson, stepIndex, examStepIndex, examsById, isExamUnlocked, moduleLabel, lessonNumber, mathId } from './utils/curriculum.js'
+import { getModule, getLesson, stepIndex, isKnownQuestion, examStepIndex, examsById, isExamUnlocked, moduleLabel, lessonNumber, mathId } from './utils/curriculum.js'
+import { useToday } from './utils/today.js'
 import { usePWAStatus, applyUpdate } from './utils/pwa.js'
 import { labels, AppIcon, ReferenceIcon } from './utils/subject.js'
 
@@ -123,6 +124,7 @@ export default function App() {
   const [toast, setToast] = useState(null)
   const [replacing, setReplacing] = useState(null) // a new session waiting for the learner's yes
   const { updateReady } = usePWAStatus()
+  const today = useToday()
 
   const notify = useCallback((text, tone = 'good') => {
     setToast({ text, tone, id: Date.now() })
@@ -159,7 +161,7 @@ export default function App() {
   const startReview = () => {
     // A review left unfinished on an earlier day carries on: its answers are not on the cards yet.
     if (unfinished?.mode === 'review' && (unfinished.lessonId === dayKey() || hasProgress(unfinished))) return play(unfinished)
-    const ids = getDueQuestionIds(save).filter((id) => stepIndex[id])
+    const ids = getDueQuestionIds(save, isKnownQuestion)
     if (!ids.length) return notify('Nothing is due for review today', 'warn')
     playNew(newReviewSession(ids))
   }
@@ -213,7 +215,7 @@ export default function App() {
     <div className="flex h-dvh flex-col bg-ink-900">
       <main className="scroll-area min-h-0 flex-1 pt-[env(safe-area-inset-top)]">
         {tab === 'home' && (
-          <Dashboard save={save} session={unfinished} onResume={resume} onStartLesson={startLesson} onStartReview={startReview} onStartExam={startExam} onOpenMap={() => setTab('path')} />
+          <Dashboard save={save} today={today} session={unfinished} onResume={resume} onStartLesson={startLesson} onStartReview={startReview} onStartExam={startExam} onOpenMap={() => setTab('path')} />
         )}
         {tab === 'path' && <SkillTree save={save} onStartLesson={startLesson} onStartExam={startExam} />}
         {tab === 'reference' && <ReferenceView save={save} />}

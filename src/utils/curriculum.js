@@ -97,6 +97,9 @@ for (const m of modules) {
   }
 }
 
+/** True for a question that is in the app today (saved cards can outlive theirs). */
+export const isKnownQuestion = (id) => !!stepIndex[id]
+
 export const pad2 = (n) => String(n).padStart(2, '0')
 /** "01", "13", or a lettered label such as "08B". */
 export const moduleTag = (m) => m?.label ?? pad2(m?.number ?? 0)

@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Flame, Zap, Brain, Play, ChevronRight, Wifi, WifiOff, LoaderCircle, CircleCheck, BookOpen, Map, GraduationCap } from 'lucide-react'
 import { usePWAStatus, offlineSummary } from '../utils/pwa.js'
 import { countDue, currentStreak, nextDueDay, practicedToday } from '../utils/storage.js'
-import { getModule, getLesson, lessonNumber, moduleLabel, nextLesson, nextExam, examsById, totalAvailableLessons } from '../utils/curriculum.js'
-import { formatDate, formatDayKey } from '../utils/format.js'
+import { getModule, getLesson, lessonNumber, moduleLabel, nextLesson, nextExam, examsById, isKnownQuestion, totalAvailableLessons } from '../utils/curriculum.js'
+import { formatDayKey } from '../utils/format.js'
 import { subject } from '../utils/subject.js'
 
 function OfflineBadge() {
@@ -54,12 +54,14 @@ function StatTile({ icon: Icon, color, label, value, sub }) {
   )
 }
 
-/** session: the unfinished lesson, review or exam that can be resumed, or null. */
-export default function Dashboard({ save, session, onResume, onStartLesson, onStartReview, onStartExam, onOpenMap }) {
-  const [today] = useState(() => formatDate(Date.now()))
-  const streak = currentStreak(save)
-  const due = countDue(save)
-  const nextDue = nextDueDay(save)
+/**
+ * today: the current day key, so everything here follows the calendar when the app stays open overnight.
+ * session: the unfinished lesson, review or exam that can be resumed, or null.
+ */
+export default function Dashboard({ save, today, session, onResume, onStartLesson, onStartReview, onStartExam, onOpenMap }) {
+  const streak = currentStreak(save, today)
+  const due = countDue(save, isKnownQuestion, today)
+  const nextDue = nextDueDay(save, isKnownQuestion, today)
   const next = nextLesson(save)
   const exam = nextExam(save)
   const completed = Object.keys(save.lessons).length
@@ -92,7 +94,7 @@ export default function Dashboard({ save, session, onResume, onStartLesson, onSt
       <div className="flex items-center justify-between pt-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white">{subject.name}</h1>
-          <p className="text-xs text-slate-400">{today}</p>
+          <p className="text-xs text-slate-400">{formatDayKey(today)}</p>
         </div>
         <OfflineBadge />
       </div>
@@ -164,7 +166,7 @@ export default function Dashboard({ save, session, onResume, onStartLesson, onSt
 
       {/* Stats */}
       <div className="mt-3 grid grid-cols-3 gap-2">
-        <StatTile icon={Flame} color="text-orange-300" label="Streak" value={streak} sub={practicedToday(save) ? 'done today' : streak ? 'practice today' : `best ${save.profile.streak.best}`} />
+        <StatTile icon={Flame} color="text-orange-300" label="Streak" value={streak} sub={practicedToday(save, today) ? 'done today' : streak ? 'practice today' : `best ${save.profile.streak.best}`} />
         <StatTile icon={Zap} color="text-amber-300" label="Total XP" value={save.profile.xp} />
         <StatTile icon={BookOpen} color="text-emerald-300" label="Lessons" value={`${completed}`} sub={`of ${totalAvailableLessons} available`} />
       </div>
