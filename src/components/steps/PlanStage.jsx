@@ -7,6 +7,7 @@ import StepFrame, { PrimaryButton, StepChip } from './StepFrame.jsx'
 import { equationIndex } from '../../utils/curriculum.js'
 import { XP } from '../../utils/xp.js'
 import { pickVerdict, picksAllRight } from '../../utils/plan.js'
+import { useReport } from '../../utils/draft.js'
 import { labels } from '../../utils/subject.js'
 
 const { item, items, pickTitle } = labels.reference
@@ -24,11 +25,13 @@ const USE = {
  * never costs XP; in an exam the picks are one graded part, with no feedback until the end.
  *
  * plan: { find, known: [..], pick: [{ eq, use: true | false | 'alt', why }], strategy: [..], derive? }
+ * saved, onProgress: the place reached on this stage, for resuming after the app was closed.
  */
-export default function PlanStage({ step, mode = 'lesson', stepLabel, nextLabel, onDone }) {
+export default function PlanStage({ step, mode = 'lesson', stepLabel, nextLabel, onDone, saved = null, onProgress }) {
   const plan = step.plan
-  const [picked, setPicked] = useState(() => new Set())
-  const [checked, setChecked] = useState(false)
+  const [picked, setPicked] = useState(() => new Set(saved?.picked))
+  const [checked, setChecked] = useState(saved?.checked ?? false)
+  useReport({ picked: [...picked], checked }, onProgress)
   const exam = mode === 'exam'
   const pickCorrect = picksAllRight(plan, picked)
 

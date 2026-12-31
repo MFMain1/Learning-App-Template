@@ -4,6 +4,14 @@ The engine is everything outside `src/subject/` and `public/`. Its version is in
 
 How the number moves: the last part goes up for a fix, the middle part for something new, and the first part when the save changes shape or an app needs a change by hand to take the update.
 
+## 1.2.0 · 31Dec2026
+
+- Starting a lesson, review or exam while another one is unfinished now asks first, with a button to resume the unfinished one.
+- A new version of the app no longer reloads the screen during a lesson, review or exam. It waits until you are back on Home.
+- Closing the app inside a multi-step question keeps your place: picks, derivation moves, number steps and hints. This works in exams too.
+- A review left unfinished overnight carries on the next day instead of starting over.
+- The save keeps its shape, so an older version of the app still opens it.
+
 ## 1.1.0 · 31Dec2026
 
 - Simulation and diagram colors can be set per app in the config (`theme.simColors`, `theme.diagramColors`). Apps that leave them out look the same as before.

@@ -54,9 +54,9 @@ function StatTile({ icon: Icon, color, label, value, sub }) {
   )
 }
 
-export default function Dashboard({ save, onResume, onStartLesson, onStartReview, onStartExam, onOpenMap }) {
+/** session: the unfinished lesson, review or exam that can be resumed, or null. */
+export default function Dashboard({ save, session, onResume, onStartLesson, onStartReview, onStartExam, onOpenMap }) {
   const [today] = useState(() => formatDate(Date.now()))
-  const session = save.session
   const streak = currentStreak(save)
   const due = countDue(save)
   const nextDue = nextDueDay(save)
