@@ -1,13 +1,13 @@
 {
- "id": "phase1-exam",
+ "id": "sample-phase-exam",
  "phase": "phase1",
  "passMark": 0.8,
  "minutes": 8,
  "questions": [
   {
-   "id": "p1-x1",
+   "id": "sample-px1",
    "type": "drill",
-   "module": "module01",
+   "module": "sample",
    "prompt": "A ball is launched at 20 m/s, 45° above level ground ($g = 10$ m/s²). What is its range?",
    "answer": 40,
    "unit": "m",
@@ -66,9 +66,9 @@
    }
   },
   {
-   "id": "p1-x2",
+   "id": "sample-px2",
    "type": "drill",
-   "module": "module01",
+   "module": "sample",
    "prompt": "A car braking at 5 m/s² stops from 20 m/s. What is its stopping distance?",
    "answer": 40,
    "unit": "m",
@@ -132,9 +132,9 @@
    }
   },
   {
-   "id": "p1-x3",
+   "id": "sample-px3",
    "type": "drill",
-   "module": "module01",
+   "module": "sample",
    "prompt": "A boat points straight across an 80 m wide river and moves at 4 m/s through the water, while the current carries it downstream at 3 m/s. How long does the crossing take?",
    "answer": 20,
    "unit": "s",
@@ -171,10 +171,10 @@
    }
   },
   {
-   "id": "p1-x4",
+   "id": "sample-px4",
    "type": "puzzle",
    "kind": "limiting-case",
-   "module": "module01",
+   "module": "sample",
    "limit": "t \\to 0",
    "prompt": "In $\\Delta x = v_0 t + \\tfrac{1}{2}at^2$, which term wins for very short times?",
    "choices": [

@@ -35,7 +35,7 @@
   {
    "id": "slope",
    "name": "Velocity from two positions",
-   "lesson": "m01-l1",
+   "lesson": "sample-l1",
    "par": 10,
    "problems": [
     {

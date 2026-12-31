@@ -16,7 +16,7 @@
  ],
  "modules": [
   {
-   "id": "module01",
+   "id": "sample",
    "number": 1,
    "phase": "phase1",
    "title": "Sample module: Slopes, Vectors and Projectiles",

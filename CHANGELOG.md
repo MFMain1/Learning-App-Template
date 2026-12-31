@@ -4,6 +4,10 @@ The engine is everything outside `src/subject/` and `public/`. Its version is in
 
 How the number moves: the last part goes up for a fix, the middle part for something new, and the first part when the save changes shape or an app needs a change by hand to take the update.
 
+## 1.8.1 · 31Dec2026
+
+- Template only, nothing changes in the apps: the sample module has ids of its own, so playing it in a new app never marks the real Module 1 as done. Anyone who played the sample in the template app starts it over there.
+
 ## 1.8.0 · 31Dec2026
 
 - Three new question types, answered by tapping: sort lines into groups, put lines in order, and find the weak step. They work in lessons, reviews and exams, and closing the app keeps a half-done answer.

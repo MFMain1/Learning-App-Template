@@ -101,7 +101,7 @@ Unfinished work: there is one resume point, for a lesson, a review or an exam. I
 
 ## Adding a module
 
-1. Create `src/subject/data/modules/moduleNN_short_name.json` with `"id": "moduleNN"` matching a slot in `src/subject/data/curriculum.json`. The sample `module01_sample.json` shows every field in use.
+1. Create `src/subject/data/modules/moduleNN_short_name.json` with `"id": "moduleNN"` matching a slot in `src/subject/data/curriculum.json`. The sample `module01_sample.json` shows every field in use; its ids start with `sample`, so playing it never marks a real Module 1 as done.
 2. Module `equations[]` (the reference sheet): `{ "id", "lesson", "name", "tex", "meaning", "diagram" }`, plus `derivedIn` (a step id) for an entry the learner derives. `meaning` is one line (`rules.meaningMax` characters); `diagram` is a key in `src/subject/diagrams/index.js`. An idea in words has `text` in place of `tex` (see "Plain words in place of formulas").
 3. Lesson `hook`: `{ "image", "wonder", "relational" }`. The image is the story (`rules.hookMaxSentences` sentences at most). No `$math$`.
 4. Lesson `deepDive`: `{ "sections": [{ "title", "body": [paragraphs] }], "reading": [{ "source", "where", "why", "url" }] }`. `where` names the chapter or section; `url` (https) is optional.
@@ -132,7 +132,7 @@ Unfinished work: there is one resume point, for a lesson, a review or an exam. I
    }
    ```
 
-   `numbers` lists what is drawn, `let` works out further values in order, and `where` lists rules every draw has to meet, so the answer always comes out clean. Any text in the question, its plan and its sanity check can hold `{{expression}}`, or `{{expression:2}}` for two decimals. Derivations (`plan.derive`) stay as written. Expressions know `+ - * / % ^`, comparisons, `&&`, `||`, brackets and `abs min max floor ceil round sqrt gcd`. The content check draws 300 problems from each pattern and reports any that break a rule, do not fit the keypad or repeat too often. The code is `src/utils/fresh.js`; `m01-l1-f1` in the sample module is a worked example.
+   `numbers` lists what is drawn, `let` works out further values in order, and `where` lists rules every draw has to meet, so the answer always comes out clean. Any text in the question, its plan and its sanity check can hold `{{expression}}`, or `{{expression:2}}` for two decimals. Derivations (`plan.derive`) stay as written. Expressions know `+ - * / % ^`, comparisons, `&&`, `||`, brackets and `abs min max floor ceil round sqrt gcd`. The content check draws 300 problems from each pattern and reports any that break a rule, do not fit the keypad or repeat too often. The code is `src/utils/fresh.js`; `sample-l1-f1` in the sample module is a worked example.
 9. Module `exam`: `{ "passMark", "minutes", "questions": [...] }` with at least `rules.moduleExamMin` questions. Each phase with written modules needs `src/subject/data/exams/phaseN.json` (`{ "id", "phase", "passMark", "minutes", "questions" }`) with at least `rules.phaseExamPerModule` questions per written module, each tagged `"module"`.
 10. Every step id is unique across all modules (it is the spaced-repetition key). `<lessonId>-hook` and `<stepId>-math` are reserved. Never rename a graded id once it has shipped, or saved progress for it is lost.
 11. Inline math goes between `$...$`; backslashes are doubled in JSON (`\\frac`).
