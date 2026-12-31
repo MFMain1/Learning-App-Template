@@ -1,5 +1,5 @@
 {
- "id": "module01",
+ "id": "sample",
  "number": 1,
  "phase": "phase1",
  "title": "Sample module: Slopes, Vectors and Projectiles",
@@ -8,7 +8,7 @@
  "equations": [
   {
    "id": "eq-velocity",
-   "lesson": "m01-l1",
+   "lesson": "sample-l1",
    "name": "Velocity is the slope of position",
    "tex": "v = \\frac{dx}{dt} \\approx \\frac{\\Delta x}{\\Delta t}",
    "meaning": "Meters gained per second: the steepness of the $x(t)$ graph at that moment.",
@@ -16,7 +16,7 @@
   },
   {
    "id": "eq-accel",
-   "lesson": "m01-l1",
+   "lesson": "sample-l1",
    "name": "Velocity under constant acceleration",
    "tex": "v = v_0 + a t",
    "meaning": "Velocity changes by $a$ every second, starting from $v_0$: a straight ramp on the $v(t)$ graph.",
@@ -24,7 +24,7 @@
   },
   {
    "id": "eq-area",
-   "lesson": "m01-l1",
+   "lesson": "sample-l1",
    "name": "Displacement is the area under velocity",
    "tex": "\\Delta x = \\int_0^t v\\,dt'",
    "meaning": "Add up thin slices of velocity times time: the area under $v(t)$ is the distance moved.",
@@ -32,7 +32,7 @@
   },
   {
    "id": "eq-const-accel",
-   "lesson": "m01-l1",
+   "lesson": "sample-l1",
    "name": "Displacement under constant acceleration",
    "tex": "\\Delta x = v_0 t + \\tfrac{1}{2} a t^2",
    "meaning": "The rectangle $v_0 t$ plus the triangle $\\tfrac{1}{2}at^2$ under a straight $v(t)$ line.",
@@ -40,7 +40,7 @@
   },
   {
    "id": "eq-magnitude",
-   "lesson": "m01-l2",
+   "lesson": "sample-l2",
    "name": "Length of a vector",
    "tex": "|\\vec{A}| = \\sqrt{A_x^2 + A_y^2}",
    "meaning": "Pythagoras on the two components gives the straight-line length.",
@@ -48,7 +48,7 @@
   },
   {
    "id": "eq-components",
-   "lesson": "m01-l2",
+   "lesson": "sample-l2",
    "name": "Components from length and angle",
    "tex": "A_x = |\\vec{A}|\\cos\\theta, \\quad A_y = |\\vec{A}|\\sin\\theta",
    "meaning": "Cosine gives the shadow along $x$, sine the shadow along $y$, with $\\theta$ measured from the $x$ axis.",
@@ -56,7 +56,7 @@
   },
   {
    "id": "eq-vector-add",
-   "lesson": "m01-l2",
+   "lesson": "sample-l2",
    "name": "Adding vectors",
    "tex": "\\vec{A} + \\vec{B} = (A_x + B_x,\\; A_y + B_y)",
    "meaning": "Walk one arrow, then the other: the components add separately.",
@@ -64,7 +64,7 @@
   },
   {
    "id": "eq-projectile",
-   "lesson": "m01-l3",
+   "lesson": "sample-l3",
    "name": "Projectile position",
    "tex": "x = v_x t, \\qquad y = v_y t - \\tfrac{1}{2} g t^2",
    "meaning": "A steady glide sideways and a steady fall, both on the same clock.",
@@ -72,26 +72,26 @@
   },
   {
    "id": "eq-range",
-   "lesson": "m01-l3",
+   "lesson": "sample-l3",
    "name": "Range on level ground",
    "tex": "R = \\frac{2 v_x v_y}{g}",
    "meaning": "The flight time $2v_y/g$ times the steady sideways speed $v_x$.",
    "diagram": "range",
-   "derivedIn": "m01-l3-d2"
+   "derivedIn": "sample-l3-d2"
   },
   {
    "id": "eq-max-height",
-   "lesson": "m01-l3",
+   "lesson": "sample-l3",
    "name": "Peak height",
    "tex": "H = \\frac{v_y^2}{2g}",
    "meaning": "Average upward speed $v_y/2$ for the rise time $v_y/g$.",
    "diagram": "apex",
-   "derivedIn": "m01-l3-d3"
+   "derivedIn": "sample-l3-d3"
   }
  ],
  "lessons": [
   {
-   "id": "m01-l1",
+   "id": "sample-l1",
    "title": "Slopes and areas: velocity from position",
    "summary": "Derivatives as slopes, integrals as accumulated area",
    "minutes": 5,
@@ -102,7 +102,7 @@
    },
    "steps": [
     {
-     "id": "m01-l1-i1",
+     "id": "sample-l1-i1",
      "type": "intuition",
      "title": "Velocity is a slope you can feel",
      "doing": "Drag the cart along the track. The graph traces its position as time runs. Move fast and the trace climbs steeply; hold still and it goes flat. Flick the cart and let go: it coasts, and the trace becomes a straight line.",
@@ -154,7 +154,7 @@
      ]
     },
     {
-     "id": "m01-l1-d1",
+     "id": "sample-l1-d1",
      "type": "drill",
      "prompt": "A cart moves at steady speed from $x = 2$ m to $x = 14$ m in 3 s. What is its velocity?",
      "answer": 4,
@@ -204,7 +204,7 @@
      }
     },
     {
-     "id": "m01-l1-d2",
+     "id": "sample-l1-d2",
      "type": "drill",
      "prompt": "An $x(t)$ graph is a straight line from $x = 10$ m at $t = 0$ down to $x = 0$ at $t = 5$ s. What is the velocity?",
      "answer": -2,
@@ -254,7 +254,7 @@
      }
     },
     {
-     "id": "m01-l1-f1",
+     "id": "sample-l1-f1",
      "type": "drill",
      "fresh": {
       "numbers": {
@@ -326,7 +326,7 @@
      }
     },
     {
-     "id": "m01-l1-p1",
+     "id": "sample-l1-p1",
      "type": "puzzle",
      "kind": "graph-match",
      "prompt": "This position graph belongs to a cart that speeds up steadily from rest. Which graph is its velocity $v(t)$?",
@@ -422,7 +422,7 @@
      ]
     },
     {
-     "id": "m01-l1-i2",
+     "id": "sample-l1-i2",
      "type": "intuition",
      "title": "Displacement is accumulated area",
      "doing": "Set an acceleration with the slider, tap Reset to release the cart from rest, and watch the velocity trace climb. Then try a negative acceleration.",
@@ -483,7 +483,7 @@
      ]
     },
     {
-     "id": "m01-l1-d3",
+     "id": "sample-l1-d3",
      "type": "drill",
      "prompt": "A car starts from rest with $a = 4$ m/s². How fast is it going after 5 s?",
      "answer": 20,
@@ -520,7 +520,7 @@
      }
     },
     {
-     "id": "m01-l1-d4",
+     "id": "sample-l1-d4",
      "type": "drill",
      "prompt": "Same car, from rest at $a = 4$ m/s² for 5 s. How far does it travel?",
      "answer": 50,
@@ -583,7 +583,7 @@
      }
     },
     {
-     "id": "m01-l1-p2",
+     "id": "sample-l1-p2",
      "type": "puzzle",
      "kind": "scaling",
      "prompt": "Starting from rest with constant acceleration, you let a cart run 3 times longer. The distance covered becomes...",
@@ -684,7 +684,7 @@
    }
   },
   {
-   "id": "m01-l2",
+   "id": "sample-l2",
    "title": "Vectors: arrows with components",
    "summary": "Vector decomposition, Pythagoras, tip-to-tail addition",
    "minutes": 5,
@@ -695,7 +695,7 @@
    },
    "steps": [
     {
-     "id": "m01-l2-i1",
+     "id": "sample-l2-i1",
      "type": "intuition",
      "title": "A vector is an arrow you can split",
      "doing": "Drag the tip of the arrow around the grid. The colored lines along the axes are its shadows. Watch the length readout as you go.",
@@ -749,7 +749,7 @@
      ]
     },
     {
-     "id": "m01-l2-d1",
+     "id": "sample-l2-d1",
      "type": "drill",
      "prompt": "A displacement has components $(6, 8)$ m. How long is it?",
      "answer": 10,
@@ -802,7 +802,7 @@
      }
     },
     {
-     "id": "m01-l2-i2",
+     "id": "sample-l2-i2",
      "type": "intuition",
      "title": "Adding vectors: tip to tail",
      "doing": "Drag either arrow's tip. The pink arrow runs from the start of the first arrow to the end of the second.",
@@ -860,7 +860,7 @@
      ]
     },
     {
-     "id": "m01-l2-p1",
+     "id": "sample-l2-p1",
      "type": "puzzle",
      "kind": "vector-builder",
      "prompt": "Drag the tips of $\\vec{A}$ and $\\vec{B}$ so their sum lands exactly on the dashed target $(3, 4)$.",
@@ -905,7 +905,7 @@
      ]
     },
     {
-     "id": "m01-l2-d2",
+     "id": "sample-l2-d2",
      "type": "drill",
      "prompt": "You walk 3 km east, then 4 km north. How far are you from where you started?",
      "choices": [
@@ -922,7 +922,7 @@
      ]
     },
     {
-     "id": "m01-l2-p2",
+     "id": "sample-l2-p2",
      "type": "puzzle",
      "kind": "vector-builder",
      "prompt": "A force $\\vec{F}_1 = (4, -2)$ N acts on a box. Drag $\\vec{F}_2$ so the net force is zero and the box stays put.",
@@ -967,7 +967,7 @@
      ]
     },
     {
-     "id": "m01-l2-d3",
+     "id": "sample-l2-d3",
      "type": "drill",
      "prompt": "A velocity of 10 m/s points 30° above horizontal. What is its vertical component?",
      "answer": 5,
@@ -1095,7 +1095,7 @@
    }
   },
   {
-   "id": "m01-l3",
+   "id": "sample-l3",
    "title": "Projectiles and dimensional scaling",
    "summary": "Two independent 1D motions on one clock, limiting cases, units as a check",
    "minutes": 5,
@@ -1106,7 +1106,7 @@
    },
    "steps": [
     {
-     "id": "m01-l3-i1",
+     "id": "sample-l3-i1",
      "type": "intuition",
      "title": "A projectile is two 1D problems on one clock",
      "doing": "Drag anywhere to aim the launch arrow and watch the predicted path. Tap Launch. The white dots mark the ball every half second.",
@@ -1165,7 +1165,7 @@
      ]
     },
     {
-     "id": "m01-l3-d1",
+     "id": "sample-l3-d1",
      "type": "drill",
      "prompt": "A ball is launched with $v_y = 20$ m/s and $g = 10$ m/s². How long until it reaches the top?",
      "answer": 2,
@@ -1203,7 +1203,7 @@
      }
     },
     {
-     "id": "m01-l3-d2",
+     "id": "sample-l3-d2",
      "type": "drill",
      "prompt": "Same launch, with $v_x = 10$ m/s. What is the range (horizontal distance when it lands)?",
      "answer": 40,
@@ -1319,7 +1319,7 @@
      }
     },
     {
-     "id": "m01-l3-d3",
+     "id": "sample-l3-d3",
      "type": "drill",
      "prompt": "What is the maximum height for $v_y = 20$ m/s?",
      "answer": 20,
@@ -1444,7 +1444,7 @@
      }
     },
     {
-     "id": "m01-l3-p1",
+     "id": "sample-l3-p1",
      "type": "puzzle",
      "kind": "target",
      "prompt": "Land the ball on the flag at $x = 40$ m. Drag to set the launch components, tap Launch, then Check.",
@@ -1485,7 +1485,7 @@
      ]
     },
     {
-     "id": "m01-l3-p2",
+     "id": "sample-l3-p2",
      "type": "puzzle",
      "kind": "limiting-case",
      "limit": "\\theta \\to 90^\\circ",
@@ -1504,7 +1504,7 @@
      ]
     },
     {
-     "id": "m01-l3-p3",
+     "id": "sample-l3-p3",
      "type": "puzzle",
      "kind": "scaling",
      "prompt": "Dimensional analysis: using only a speed $v$ (m/s) and $g$ (m/s²), which combination has units of time?",
@@ -1521,7 +1521,7 @@
      ]
     },
     {
-     "id": "m01-l3-p4",
+     "id": "sample-l3-p4",
      "type": "puzzle",
      "kind": "scaling",
      "prompt": "Double the launch speed at the same angle. The range becomes...",
@@ -1619,7 +1619,7 @@
   "minutes": 12,
   "questions": [
    {
-    "id": "m01-x1",
+    "id": "sample-x1",
     "type": "drill",
     "prompt": "A ball is thrown straight up at 30 m/s ($g = 10$ m/s²). How long until it comes back to your hand?",
     "answer": 6,
@@ -1674,7 +1674,7 @@
     }
    },
    {
-    "id": "m01-x2",
+    "id": "sample-x2",
     "type": "drill",
     "prompt": "A car speeds up steadily from 10 m/s to 30 m/s in 4 s. How far does it travel in that time?",
     "answer": 80,
@@ -1723,7 +1723,7 @@
     }
    },
    {
-    "id": "m01-x3",
+    "id": "sample-x3",
     "type": "drill",
     "prompt": "A hiker walks 12 km east, then 5 km north. What is the straight-line distance back to the start?",
     "answer": 13,
@@ -1760,7 +1760,7 @@
     }
    },
    {
-    "id": "m01-x4",
+    "id": "sample-x4",
     "type": "drill",
     "prompt": "A ball rolls off a 20 m high cliff at 15 m/s horizontally ($g = 10$ m/s²). How far from the base of the cliff does it land?",
     "answer": 30,
@@ -1818,7 +1818,7 @@
     }
    },
    {
-    "id": "m01-x5",
+    "id": "sample-x5",
     "type": "puzzle",
     "kind": "scaling",
     "prompt": "On a planet with twice Earth's gravity, you launch a ball at the same speed and angle. The peak height becomes...",
@@ -1836,7 +1836,7 @@
     ]
    },
    {
-    "id": "m01-x6",
+    "id": "sample-x6",
     "type": "puzzle",
     "kind": "limiting-case",
     "limit": "v_y \\to 0",
@@ -1855,7 +1855,7 @@
     ]
    },
    {
-    "id": "m01-x7",
+    "id": "sample-x7",
     "type": "drill",
     "prompt": "A cart starts from rest and covers 32 m in 4 s at constant acceleration. What is its acceleration?",
     "answer": 4,
@@ -1914,7 +1914,7 @@
     }
    },
    {
-    "id": "m01-x8",
+    "id": "sample-x8",
     "type": "puzzle",
     "kind": "concept",
     "prompt": "A ball launched level and a ball dropped leave the same height at the same moment. Which lands first (no air)?",
