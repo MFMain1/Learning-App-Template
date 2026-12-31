@@ -12,7 +12,7 @@
  *      we care and where it shows up in everyday life. A step with an equation has a simulation
  *      and at least one sanity check.
  *   4. Sanity checks: every lesson's practice questions include the kinds in rules.sanityKinds.
- *   5. Reference sheet: every module lists its entries (name, TeX, one-line meaning, diagram), and
+ *   5. Reference sheet: every module lists its entries (name, TeX or plain words, one-line meaning, diagram), and
  *      every lesson adds at least rules.equationsPerLesson of them.
  *   6. Entries on screen: every graded question shows entries, either a list or a plan
  *      (rules.questionsShowEquations).
@@ -155,7 +155,8 @@ function checkIntuition(s, where) {
     checkSim(s.sim, where)
     if (!str(s.geometry?.see)) errors.push(`${where}: a card with a simulation needs "geometry": { "see": ... } (geometry first)`)
   }
-  if (s.equation) {
+  if (s.equation && s.equationText) errors.push(`${where}: use "equation" (TeX) or "equationText" (plain words), not both`)
+  if (s.equation || s.equationText) {
     if (!s.sim) errors.push(`${where}: a card with an equation needs a simulation first (geometry before equations)`)
     if (!Array.isArray(s.sanity) || s.sanity.length === 0) errors.push(`${where}: a card with an equation needs at least one Feynman sanity check in "sanity"`)
   }
@@ -179,7 +180,8 @@ function practiceChecks(s) {
 /* ---------------- load everything ---------------- */
 
 const modules = []
-for (const file of fs.readdirSync(modulesDir).filter((f) => f.endsWith('.json')).sort()) {
+// Git keeps no empty folders, so an app with no lessons yet has no modules folder.
+for (const file of (fs.existsSync(modulesDir) ? fs.readdirSync(modulesDir) : []).filter((f) => f.endsWith('.json')).sort()) {
   try {
     modules.push({ file, mod: JSON.parse(fs.readFileSync(path.join(modulesDir, file), 'utf8')) })
   } catch (e) {
@@ -210,13 +212,14 @@ const phaseOf = (mod) => mod.phase ?? slotOf(mod.id)?.phase
   checkStrings(mathMovesData, 'mathMoves.json')
   mathMovesData.moves.forEach((m, i) => {
     const where = `mathMoves.json > moves[${i}]${m?.id ? ` (${m.id})` : ''}`
-    for (const k of ['id', 'group', 'name', 'short', 'rule', 'plain', 'why']) if (!str(m?.[k])) errors.push(`${where}: needs "${k}"`)
+    for (const k of ['id', 'group', 'name', 'short', 'plain', 'why']) if (!str(m?.[k])) errors.push(`${where}: needs "${k}"`)
     if (seen.has(m.id)) errors.push(`${where}: id used twice`)
     seen.add(m.id)
     if (!groups.has(m.group)) errors.push(`${where}: group "${m.group}" is not in "groups"`)
-    if (str(m.rule)) checkTex(m.rule, `${where}.rule`, true)
-    if (!strList(m.example)) errors.push(`${where}: needs "example", a list of TeX lines`)
-    else m.example.forEach((t, j) => checkTex(t, `${where}.example[${j}]`, true))
+    if (str(m.rule) === str(m.ruleText)) errors.push(`${where}: needs "rule" (TeX) or "ruleText" (plain words), one of the two`)
+    else if (str(m.rule)) checkTex(m.rule, `${where}.rule`, true)
+    if (strList(m.example) === strList(m.exampleText)) errors.push(`${where}: needs "example" (a list of TeX lines) or "exampleText" (a list of plain lines), one of the two`)
+    else if (strList(m.example)) m.example.forEach((t, j) => checkTex(t, `${where}.example[${j}]`, true))
   })
 }
 
@@ -233,7 +236,8 @@ for (const { file, mod } of modules) {
   mod.equations.forEach((e, i) => {
     const where = `${file} > equations[${i}]${e?.id ? ` (${e.id})` : ''}`
     stats.equations++
-    for (const k of ['id', 'lesson', 'name', 'tex', 'meaning', 'diagram']) if (!str(e?.[k])) errors.push(`${where}: equation needs "${k}"`)
+    for (const k of ['id', 'lesson', 'name', 'meaning', 'diagram']) if (!str(e?.[k])) errors.push(`${where}: equation needs "${k}"`)
+    if (str(e?.tex) === str(e?.text)) errors.push(`${where}: needs "tex" (a formula) or "text" (the idea in plain words), one of the two`)
     if (!str(e?.id)) return
     if (equationIndex.has(e.id)) errors.push(`${where}: equation id already used in ${equationIndex.get(e.id).file}`)
     const lessonIndex = lessons.findIndex((l) => l.id === e.lesson)

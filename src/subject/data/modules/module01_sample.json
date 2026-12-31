@@ -598,6 +598,43 @@
      "equations": [
       "eq-const-accel"
      ]
+    },
+    {
+     "id": "sample-l1-t1",
+     "type": "sort",
+     "prompt": "You want the distance a car covers while it speeds up. Sort what you are told before you reach for a formula.",
+     "groups": [
+      "Given",
+      "Wanted",
+      "Not needed"
+     ],
+     "items": [
+      {
+       "text": "The car starts from rest.",
+       "group": 0,
+       "why": "Rest is a number in disguise: $v_0 = 0$."
+      },
+      {
+       "text": "It reaches 20 m/s after 5 s.",
+       "group": 0,
+       "why": "Two givens in one line: the final velocity and the time. Together they give $a = 4$ m/s²."
+      },
+      {
+       "text": "How far it goes in those 5 s.",
+       "group": 1,
+       "why": "The displacement $\\Delta x$ is what the problem asks for."
+      },
+      {
+       "text": "The car has a mass of 1,000 kg.",
+       "group": 2,
+       "why": "No force is asked for. A heavy car and a light one with the same $v(t)$ graph cover the same distance."
+      }
+     ],
+     "explanation": "With the givens in one pile and the target in another, the link between them stands out: $\\Delta x = \\tfrac{1}{2} \\cdot 4 \\cdot 5^2 = 50$ m.",
+     "equations": [
+      "eq-accel",
+      "eq-const-accel"
+     ]
     }
    ],
    "deepDive": {
@@ -980,6 +1017,42 @@
        }
       ]
      }
+    },
+    {
+     "id": "sample-l2-o1",
+     "type": "order",
+     "prompt": "You add two arrows and want the length of the result. Put the steps in order.",
+     "items": [
+      {
+       "text": "Add the two sideways parts.",
+       "why": "Sideways only mixes with sideways. This one can trade places with the upward parts."
+      },
+      {
+       "text": "Add the two upward parts.",
+       "why": "The two directions do not affect each other, so either one can go first."
+      },
+      {
+       "text": "Square both totals and add the squares.",
+       "why": "The totals are the legs of a right triangle, and Pythagoras needs both of them."
+      },
+      {
+       "text": "Take the square root.",
+       "why": "The sum of squares is the length squared, so the root comes last."
+      }
+     ],
+     "accept": [
+      [
+       1,
+       0,
+       2,
+       3
+      ]
+     ],
+     "explanation": "Parts first, Pythagoras after. Adding the two lengths instead would only be right when the arrows point the same way.",
+     "equations": [
+      "eq-vector-add",
+      "eq-magnitude"
+     ]
     }
    ],
    "deepDive": {
@@ -1463,6 +1536,35 @@
      "equations": [
       "eq-range",
       "eq-components"
+     ]
+    },
+    {
+     "id": "sample-l3-w1",
+     "type": "spot",
+     "prompt": "A ball leaves the ground with $v_x = 15$ m/s and $v_y = 20$ m/s (use $g = 10$ m/s²). One line of this solution is wrong. Which one?",
+     "lines": [
+      {
+       "text": "The ball rises for $20/10 = 2$ s.",
+       "why": "Holds: gravity takes 10 m/s off the upward speed every second."
+      },
+      {
+       "text": "At the top it stops, so its speed there is 0.",
+       "why": "Fails: only the upward speed is 0 there. The ball still moves sideways at 15 m/s."
+      },
+      {
+       "text": "The whole flight takes $2 \\cdot 2 = 4$ s.",
+       "why": "Holds: on level ground the way down takes as long as the way up."
+      },
+      {
+       "text": "It lands $15 \\cdot 4 = 60$ m away.",
+       "why": "Holds: the sideways speed never changes, so distance is speed times time."
+      }
+     ],
+     "answer": 1,
+     "explanation": "Gravity only pulls down, so it cannot touch the sideways speed. At the top the speed is 15 m/s, not 0. The other lines never use the wrong one, which is why the range still comes out right.",
+     "equations": [
+      "eq-projectile",
+      "eq-range"
      ]
     }
    ],

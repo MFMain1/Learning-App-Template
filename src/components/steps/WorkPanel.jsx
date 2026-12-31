@@ -1,5 +1,5 @@
 import { NotebookPen, ChevronDown, ListOrdered, PencilRuler, Calculator } from 'lucide-react'
-import { RichText, TeX } from '../ui/MathText.jsx'
+import { RichText, Statement, TeX } from '../ui/MathText.jsx'
 import { StrategyList } from './EquationPanel.jsx'
 import { labels, ReferenceIcon } from '../../utils/subject.js'
 import { getMathMove } from '../../utils/mathMoves.js'
@@ -25,7 +25,7 @@ export default function WorkPanel({ work, view, setView, sticky = true }) {
   const eqs = work.equations ?? []
   const d = work.derivation
   const summary = [
-    eqs.length ? `${eqs.length} ${eqs.length === 1 ? 'equation' : 'equations'}` : null,
+    eqs.length ? `${eqs.length} ${eqs.length === 1 ? labels.reference.item : labels.reference.items}` : null,
     d?.lines?.length || d?.text ? 'derivation' : null,
     work.numbers?.length ? `${work.numbers.length} ${work.numbers.length === 1 ? 'number' : 'numbers'}` : null,
   ].filter(Boolean)
@@ -126,7 +126,7 @@ export default function WorkPanel({ work, view, setView, sticky = true }) {
                     {eqs.map((eq) => (
                       <div key={eq.id} className="py-1">
                         <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{eq.name}</div>
-                        <TeX tex={eq.tex} className="block overflow-x-auto text-[15px] text-white" />
+                        <Statement tex={eq.tex} text={eq.text} className="block overflow-x-auto text-[15px] text-white" />
                       </div>
                     ))}
                   </div>

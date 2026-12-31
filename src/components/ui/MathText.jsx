@@ -23,6 +23,14 @@ export const TeX = memo(function TeX({ tex, display = false, className = '' }) {
   return <Tag className={className} dangerouslySetInnerHTML={{ __html: html }} />
 })
 
+/**
+ * One statement from the content: a formula (tex), or a plain sentence (text) in a subject taught
+ * in words. A wide formula scrolls sideways; a sentence wraps and may hold $inline math$.
+ */
+export function Statement({ tex, text, display = false, className = '', textClassName = 'block text-[15px] leading-snug text-white' }) {
+  return text ? <RichText text={text} className={textClassName} /> : <TeX tex={tex} display={display} className={className} />
+}
+
 /** Splits "text with $inline math$ in it" into text and math parts. */
 function splitMath(text) {
   const parts = []

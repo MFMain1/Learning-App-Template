@@ -1,5 +1,5 @@
 import { DIAGRAMS } from '../../subject/diagrams/index.js'
-import { RichText, TeX } from './MathText.jsx'
+import { RichText, Statement } from './MathText.jsx'
 
 export function EquationDiagram({ name, className = '' }) {
   const Diagram = DIAGRAMS[name]
@@ -12,8 +12,9 @@ export function EquationDiagram({ name, className = '' }) {
 }
 
 /**
- * One equation from the sheet: its name, the equation, a one-line meaning and a small diagram.
- * compact = a single row for panels inside a question (name and equation only).
+ * One entry from the sheet: its name, the formula (or the idea in plain words), a one-line meaning
+ * and a small diagram.
+ * compact = a single row for panels inside a question (name and formula or idea only).
  */
 export default function EquationCard({ eq, compact = false, tone = 'default' }) {
   const border = {
@@ -25,7 +26,7 @@ export default function EquationCard({ eq, compact = false, tone = 'default' }) 
       <div className="flex items-center gap-3 py-1.5">
         <div className="min-w-0 flex-1">
           <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{eq.name}</div>
-          <TeX tex={eq.tex} className="block overflow-x-auto text-[15px] text-white" />
+          <Statement tex={eq.tex} text={eq.text} className="block overflow-x-auto text-[15px] text-white" />
         </div>
         <EquationDiagram name={eq.diagram} className="h-10 w-16" />
       </div>
@@ -36,7 +37,7 @@ export default function EquationCard({ eq, compact = false, tone = 'default' }) 
       <div className="flex gap-3">
         <div className="min-w-0 flex-1">
           <div className="text-sm font-semibold text-white">{eq.name}</div>
-          <TeX tex={eq.tex} display className="text-white [&_.katex-display]:my-2" />
+          <Statement tex={eq.tex} text={eq.text} display className="text-white [&_.katex-display]:my-2" textClassName="my-1.5 block text-[15px] leading-relaxed text-white" />
         </div>
       </div>
       <div className="flex items-end gap-3">
