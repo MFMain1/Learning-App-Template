@@ -35,6 +35,11 @@ export default {
     phaseColors: ['#22d3ee', '#a3e635', '#fbbf24', '#a78bfa', '#f472b6'],
     // The accent color for buttons, progress bars and the active tab is set in
     // src/subject/theme.css, where Tailwind can see it.
+    // Optional: restyle the simulation canvas and the reference sheet diagrams. List only the
+    // colors to change; the names and defaults are COLORS in src/utils/draw.js and C in
+    // src/components/diagrams/primitives.jsx.
+    // simColors: { cyan: '#22d3ee', text: '#e2e8f0' },
+    // diagramColors: { cyan: '#22d3ee', text: '#94a3b8' },
   },
 
   /* ------------------------------------------------------------------ */

@@ -4,6 +4,9 @@
  * built from these.
  */
 
+import { theme } from '../../utils/subject.js'
+
+/** Diagram palette. A subject can restyle any entry with theme.diagramColors in src/subject/config.js. */
 export const C = {
   axis: '#64748b',
   text: '#94a3b8',
@@ -12,6 +15,7 @@ export const C = {
   pink: '#f472b6',
   violet: '#a78bfa',
   lime: '#a3e635',
+  ...(theme.diagramColors ?? {}),
 }
 
 export function Frame({ children, label }) {

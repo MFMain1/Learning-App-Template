@@ -3,8 +3,14 @@
  * All coordinates are CSS pixels; SimCanvas already scales the context for the screen's pixel ratio.
  */
 
+import { theme } from './subject.js'
+
+/**
+ * Canvas palette. A subject can restyle any entry with theme.simColors in src/subject/config.js;
+ * the canvas background defaults to theme.background.
+ */
 export const COLORS = {
-  bg: '#0b1020',
+  bg: theme.background ?? '#0b1020',
   panel: 'rgba(19, 26, 51, 0.92)',
   grid: 'rgba(148, 163, 184, 0.10)',
   gridMajor: 'rgba(148, 163, 184, 0.22)',
@@ -19,6 +25,7 @@ export const COLORS = {
   violet: '#a78bfa',
   red: '#f87171',
   green: '#4ade80',
+  ...(theme.simColors ?? {}),
 }
 
 export const FONT_STACK = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif'
@@ -176,7 +183,7 @@ export function circle(ctx, x, y, r, { color = COLORS.axis, width = 1.5, dash = 
 export function handle(ctx, x, y, color, active = false) {
   dot(ctx, x, y, active ? 16 : 13, color, 0.18)
   dot(ctx, x, y, 6.5, color)
-  circle(ctx, x, y, 6.5, { color: '#0b1020', width: 2 })
+  circle(ctx, x, y, 6.5, { color: COLORS.bg, width: 2 })
 }
 
 export function text(ctx, str, x, y, { size = 13, weight = 500, color = COLORS.text, align = 'left', baseline = 'middle', alpha = 1 } = {}) {
