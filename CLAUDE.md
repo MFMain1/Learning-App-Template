@@ -5,7 +5,8 @@ This repository is a subject learning app built from MFMain1/Learning-App-Templa
 ## Where things go
 
 - Subject content and settings live only in `src/subject/` (config.js, theme.css, icons.js, sims/, diagrams/, data/) and the icons in `public/`. Change these freely for the subject.
-- Everything else is the engine, shared by every subject app. Do not put subject words, colors or content in it; read them from `src/utils/subject.js` instead. If an engine change is needed, keep it generic and say so in the pull request, so it can be copied into the template and the other apps.
+- Everything else is the engine, shared by every subject app. Do not put subject words, colors or content in it; read them from `src/utils/subject.js` instead. Engine changes start in MFMain1/Learning-App-Template and reach the apps with its copy command (README, "Copying the engine into an app"), so do not edit engine files inside an app. If a fix has to start in an app, say so in the pull request and bring it into the template before any other engine work.
+- Every engine change raises the version in `engine.json` and adds a `CHANGELOG.md` entry that says what changed for the learner. A new config option needs a default that leaves existing apps as they are.
 - New question formats are plug-ins in `src/questions/` (README, "Adding a question type"). The lesson and exam players do not change for a new format.
 
 ## Rules

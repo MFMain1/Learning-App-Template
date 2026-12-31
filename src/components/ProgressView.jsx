@@ -164,7 +164,7 @@ export default function ProgressView({ save, storageStatus, notify }) {
             {estimate ? ` · ${(estimate.usage / 1024 / 1024).toFixed(1)} MB used on this device` : ''}
           </p>
           <p>
-            Version {__APP_VERSION__} · built {__BUILD_DATE__} · save started {formatDate(save.createdAt)}
+            Version {__APP_VERSION__} · engine {__ENGINE_VERSION__} · built {__BUILD_DATE__} · save started {formatDate(save.createdAt)}
           </p>
         </div>
 

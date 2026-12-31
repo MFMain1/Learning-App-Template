@@ -510,6 +510,13 @@ if (repoName && repoName !== TEMPLATE_ID && subject.id === TEMPLATE_ID) {
 for (const k of ['name', 'shortName', 'description']) if (!str(subject[k])) errors.push(`src/subject/config.js: needs "${k}"`)
 if (str(subject.shortName) && subject.shortName.length > 12) warnings.push(`src/subject/config.js: "shortName" is longer than 12 characters, so the Home Screen may cut it off`)
 
+/* ---------------- engine version ---------------- */
+
+const engine = JSON.parse(fs.readFileSync(path.join(root, 'engine.json'), 'utf8'))
+if (!fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8').includes(`\n## ${engine.version} · ${engine.date}\n`)) {
+  errors.push(`engine.json says ${engine.version} · ${engine.date}, and CHANGELOG.md has no entry with that heading`)
+}
+
 /* ---------------- report ---------------- */
 
 for (const w of warnings) console.warn(`warning  ${w}`)
