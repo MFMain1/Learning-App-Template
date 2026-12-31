@@ -603,6 +603,11 @@ if (fs.existsSync(practiceFile)) {
       if (step) QUESTION_RULES.drill.check(step, (msg) => errors.push(`${at}: ${msg}`), { simTypes: SIM_TYPES })
     })
   })
+  if (data.check !== undefined) {
+    const list = data.check?.skills
+    if (!Array.isArray(list) || list.length < 5) errors.push('practice.json > check: needs "skills", at least 5 skill ids in the order they are asked (repeats are fine)')
+    else list.forEach((id, i) => !seen.has(id) && errors.push(`practice.json > check.skills[${i}]: "${id}" is not one of the skills`))
+  }
 }
 if (subject.practice?.enabled) {
   if (!stats.skills) errors.push('src/subject/config.js: practice is enabled, so src/subject/data/practice.json needs at least one skill')

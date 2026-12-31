@@ -47,5 +47,8 @@
     }
    ]
   }
- ]
+ ],
+ "check": {
+  "skills": ["add-two-digits", "times-near-ten", "slope", "add-two-digits", "times-near-ten", "slope"]
+ }
 }

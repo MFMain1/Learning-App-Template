@@ -1,7 +1,7 @@
 /**
  * speed.js: how fast and how accurate a skill is. Pure functions on plain data.
  *
- * A finished sprint keeps, in its history entry, one record per skill:
+ * A finished sprint or skill check keeps, in its history entry, one record per skill:
  *   skills: { "<skillId>": { n: problems answered, t: [seconds of each right answer] } }
  * Speed is the median of the right answers, so one long pause does not move it.
  */
@@ -57,6 +57,23 @@ export function currentForm(records = []) {
   }
   return summarize(recent)
 }
+
+/** One point per day of practice, oldest first: { day, at, answered, right, accuracy, seconds }. dayOf turns a time into a day key. */
+export function byDay(records = [], dayOf) {
+  const days = new Map()
+  for (const r of records) {
+    const day = dayOf(r.at)
+    if (!days.has(day)) days.set(day, [])
+    days.get(day).push(r)
+  }
+  return [...days].map(([day, list]) => ({ day, at: list[0].at, ...summarize(list) }))
+}
+
+/** Every finished skill check, oldest first: { at, answered, right, accuracy, seconds }. */
+export const checksIn = (history) => history.filter((h) => h.type === 'check').map((h) => ({ at: h.completedAt, ...summarize(Object.values(h.skills ?? {})) }))
+
+/** Is the skill accurate enough, over enough answers, for its speed to count? */
+export const isAccurate = (form) => form.answered >= RECENT && form.accuracy >= ACCURATE
 
 /**
  * Picks the skill of the next problem. Never the same one twice in a row, so each problem starts

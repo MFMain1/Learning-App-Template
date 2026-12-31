@@ -178,12 +178,14 @@ export default function App() {
     if (unfinished) play(unfinished)
   }
 
-  // A sprint keeps no resume point, so it leaves an unfinished lesson alone and never asks first.
-  const startSprint = () => setActive({ mode: 'sprint', key: `sprint/${Date.now()}` })
+  // Timed practice keeps no resume point, so it leaves an unfinished lesson alone and never asks first.
+  const startPractice = (mode) => setActive({ mode, key: `${mode}/${Date.now()}` })
+  const startSprint = () => startPractice('sprint')
+  const startCheck = () => startPractice('check')
 
   if (!status.ready || !save) return <Splash />
 
-  if (active?.mode === 'sprint') return <PracticePlayer key={active.key} save={save} onExit={() => setActive(null)} onAgain={startSprint} />
+  if (active?.mode === 'sprint' || active?.mode === 'check') return <PracticePlayer key={active.key} kind={active.mode} save={save} onExit={() => setActive(null)} onAgain={startSprint} />
 
   if (active?.mode === 'exam') {
     return (
@@ -221,11 +223,11 @@ export default function App() {
     <div className="flex h-dvh flex-col bg-ink-900">
       <main className="scroll-area min-h-0 flex-1 pt-[env(safe-area-inset-top)]">
         {tab === 'home' && (
-          <Dashboard save={save} today={today} session={unfinished} onResume={resume} onStartLesson={startLesson} onStartReview={startReview} onStartExam={startExam} onStartSprint={startSprint} onOpenMap={() => setTab('path')} />
+          <Dashboard save={save} today={today} session={unfinished} onResume={resume} onStartLesson={startLesson} onStartReview={startReview} onStartExam={startExam} onStartSprint={startSprint} onStartCheck={startCheck} onOpenMap={() => setTab('path')} />
         )}
         {tab === 'path' && <SkillTree save={save} onStartLesson={startLesson} onStartExam={startExam} />}
         {tab === 'reference' && <ReferenceView save={save} />}
-        {tab === 'progress' && <ProgressView save={save} storageStatus={status} notify={notify} />}
+        {tab === 'progress' && <ProgressView save={save} storageStatus={status} notify={notify} onStartCheck={startCheck} />}
       </main>
 
       {replacing && unfinished && (

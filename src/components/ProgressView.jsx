@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { Download, Upload, ShieldCheck, Shield, Trash, Zap, BookOpen, Target, Flame, Clock, Brain, GraduationCap, Timer } from 'lucide-react'
+import { Download, Upload, ShieldCheck, Shield, Trash, Zap, BookOpen, Target, Flame, Clock, Brain, GraduationCap, Timer, ListChecks } from 'lucide-react'
 import { phases, phaseMastery } from '../utils/curriculum.js'
 import { exportSave, parseSaveFile, replaceSave, resetSave, getStorageEstimate } from '../utils/storage.js'
 import { formatDate, formatTime, formatDuration, pct } from '../utils/format.js'
 import ConfirmSheet from './ui/ConfirmSheet.jsx'
+import SpeedRecord from './SpeedRecord.jsx'
+import { practice } from '../utils/practice.js'
 import { theme } from '../utils/subject.js'
 
 const PHASE_COLORS = theme.phaseColors
@@ -20,7 +22,7 @@ function Tile({ icon: Icon, color, label, value }) {
 }
 
 /** Progress and Record tab: history log, accuracy, domain mastery, and backup controls. */
-export default function ProgressView({ save, storageStatus, notify }) {
+export default function ProgressView({ save, storageStatus, notify, onStartCheck }) {
   const history = save.history
   const lessonsCompleted = Object.keys(save.lessons).length
   const graded = history.filter((h) => h.total > 0 && h.type !== 'exam' && !h.skills)
@@ -68,6 +70,8 @@ export default function ProgressView({ save, storageStatus, notify }) {
         <Tile icon={Flame} color="text-orange-300" label="Best streak" value={`${save.profile.streak.best} d`} />
       </div>
 
+      {practice.enabled && <SpeedRecord save={save} onStartCheck={onStartCheck} />}
+
       <section className="mt-6">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-400">Domain mastery</h2>
         <div className="mt-2 space-y-3 rounded-2xl border border-white/5 bg-ink-800 p-4">
@@ -106,7 +110,7 @@ export default function ProgressView({ save, storageStatus, notify }) {
                     h.type === 'review' ? 'bg-violet-400/15 text-violet-300' : h.type === 'exam' ? 'bg-amber-400/15 text-amber-300' : 'bg-accent-400/15 text-accent-300'
                   }`}
                 >
-                  {h.type === 'review' ? <Brain size={18} /> : h.type === 'exam' ? <GraduationCap size={18} /> : h.type === 'sprint' ? <Timer size={18} /> : <BookOpen size={18} />}
+                  {h.type === 'review' ? <Brain size={18} /> : h.type === 'exam' ? <GraduationCap size={18} /> : h.type === 'sprint' ? <Timer size={18} /> : h.type === 'check' ? <ListChecks size={18} /> : <BookOpen size={18} />}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-semibold text-white">{h.title}</div>
