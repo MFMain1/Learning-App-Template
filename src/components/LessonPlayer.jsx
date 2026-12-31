@@ -153,10 +153,11 @@ export default function LessonPlayer({ session: initial, save, onExit, onStartLe
   }
 
   const finish = (r) => {
-    const graded = Object.entries(r.results).map(([id, res]) => ({
+    // An update can remove a question between two sittings; it gets no review card.
+    const graded = Object.entries(r.results).filter(([id]) => stepIndex[id]).map(([id, res]) => ({
       questionId: id,
-      moduleId: stepIndex[id]?.module.id,
-      lessonId: stepIndex[id]?.lesson.id,
+      moduleId: stepIndex[id].module.id,
+      lessonId: stepIndex[id].lesson.id,
       firstTry: res.firstTry,
       seconds: res.seconds,
     }))

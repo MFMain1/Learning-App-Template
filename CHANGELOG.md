@@ -4,6 +4,12 @@ The engine is everything outside `src/subject/` and `public/`. Its version is in
 
 How the number moves: the last part goes up for a fix, the middle part for something new, and the first part when the save changes shape or an app needs a change by hand to take the update.
 
+## 1.3.0 · 31Dec2026
+
+- Home shows the right day when the app was left open overnight: the date, the streak and the reviews that are due.
+- Repeating a lesson on the same day no longer pushes its reviews further out. A right answer counts once a day; a miss always brings the question back tomorrow.
+- Review cards of questions that are no longer in the app stay in the save but no longer count as due or block the daily review.
+
 ## 1.2.0 · 31Dec2026
 
 - Starting a lesson, review or exam while another one is unfinished now asks first, with a button to resume the unfinished one.

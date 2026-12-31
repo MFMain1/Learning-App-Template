@@ -90,6 +90,8 @@ The reference tab (and the header button inside any lesson or exam) opens the re
 
 Exams: every module ends with a module exam (opens when its lessons are done) and every phase with a phase exam (opens when its modules and their exams are done). No feedback until the end, each part scored, pass at the pass mark, best score kept, resumable.
 
+Spaced review: every graded lesson question gets an SM-2 card, and the daily review asks up to 15 cards that are due. A right answer moves a card once a day, so repeating a lesson the same day leaves the schedule alone; a miss always brings the card back tomorrow. Cards of questions that are no longer in the app are kept in the save and skipped.
+
 Unfinished work: there is one resume point, for a lesson, a review or an exam. It is saved after every answer, pick, move and hint, so closing the app inside a multi-step question keeps the place (`src/utils/draft.js`). Starting something else while it holds progress asks first. A new version of the app installs in the background and reloads only on Home, never in the middle of a lesson, review or exam.
 
 ## Adding a module
