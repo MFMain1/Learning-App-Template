@@ -19,11 +19,13 @@ npm run build      # content check, then production build into dist/ (includes t
 npm run preview    # serve dist/ locally to test the real offline build
 npm run lint       # static checks
 npm run icons      # remake the PNG icons in public/ from public/favicon.svg (needs Playwright)
+npm run engine:preview ../App-Folder  # what copying the engine into an app would change
+npm run engine:apply ../App-Folder    # copy the engine into an app
 ```
 
 ## Engine and subject
 
-Everything about one subject lives in `src/subject/` and the icons in `public/`. Everything else is the engine, which never names a subject. Keep it that way: an engine improvement made in one subject app can then be copied into the others (and into this template) file for file.
+Everything about one subject lives in `src/subject/` and the icons in `public/`. Everything else is the engine, which never names a subject. Keep it that way: every app can then take a new engine version without its lessons, look or saved progress changing.
 
 ```
 src/subject/                   THE SUBJECT (change these for a new app)
@@ -50,6 +52,8 @@ src/                           THE ENGINE (same in every subject app)
 scripts/
   check-content.mjs            schema and teaching-style check, runs before every build
   make-icons.mjs               renders the install icons from public/favicon.svg
+  copy-engine.mjs              copies the engine into a subject app (see "Copying the engine into an app")
+engine.json, CHANGELOG.md      the engine version and what each version changed
 ```
 
 ### What the config controls
@@ -148,6 +152,21 @@ The content check refuses to build a copy whose `id` is still `learning-app-temp
 
 All progress lives in IndexedDB on the device, in a database named after the config `id`. Export Save (.json) on the Progress tab writes a backup file (on iPhone it opens the Share sheet, choose Save to Files). Import Save (.json) restores it. Safari and the Home Screen app keep separate storage, so export from one and import into the other if you switch.
 
-## Keeping subject apps in step
+## Engine versions
 
-Each subject app is its own copy, so an engine fix does not spread by itself. When one app gets an engine improvement, copy the changed engine files (anything outside `src/subject/` and `public/`) into this template and into the other apps, then run `npm run check` and `npm run build` in each.
+The engine version is in `engine.json` and at the bottom of the Progress tab. `CHANGELOG.md` says what each version changed for the learner. Each app also has a version of its own in `package.json`, which the engine never changes.
+
+Every engine change starts here, in the template: raise the version in `engine.json`, add a changelog entry with the same number and date (the content check compares the two), and merge it.
+
+## Copying the engine into an app
+
+Each subject app is its own copy, so an engine change does not spread by itself. With this repository and the app's repository side by side in one folder, and everything committed in both:
+
+```bash
+npm run engine:preview ../Learn-AI   # lists every file that would change, changes nothing
+npm run engine:apply ../Learn-AI     # shows the same list, then copies
+```
+
+Then run `npm ci`, `npm run check` and `npm run build` in the app, and open a pull request there.
+
+The copy never touches `src/subject/` or `public/`, and it keeps the app's own name, description and version in `package.json`. Files that only the app has are kept and listed. If someone edited an engine file inside the app, it stops and names the file, because copying would lose that edit: bring it into the template first.

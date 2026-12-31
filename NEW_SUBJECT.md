@@ -65,7 +65,7 @@ Every later merge to `main` publishes again, and the app on the phone updates it
 
 ## Engine improvements
 
-Each app is its own copy, so a fix in one does not spread by itself. When an engine improvement lands in one app (anything outside `src/subject/` and `public/`), ask Claude to copy it into this template and into your other subject apps.
+Each app is its own copy, so a change in one does not spread by itself. Engine changes (anything outside `src/subject/` and `public/`) are made in the template first, then copied into each app with one command (README, "Copying the engine into an app"). The bottom of the Progress tab shows which engine version an app runs.
 
 ## Starter project instructions
 
@@ -88,7 +88,7 @@ The lesson JSON carries these as explicit parts of each lesson.
 
 APP
 - This repository is a copy of MFMain1/Learning-App-Template. Read README.md and CLAUDE.md first.
-- Subject content and settings live only in src/subject/ and public/. Keep engine changes generic, and list any engine improvement in the pull request so it can be copied to the template and the other subject apps.
+- Subject content and settings live only in src/subject/ and public/. Do not edit engine files here: engine changes start in the template and arrive as a new engine version.
 - 100% offline, iOS Safari first: thumb-zone layout, safe areas, Pointer Events with touch-action none on simulations, IndexedDB progress with navigator.storage.persist(), SM-2 review, exams, JSON export and import.
 - Run npm run check and npm run build before every pull request.
 - When giving terminal, Git or deployment steps, explain each step plainly, without assuming frontend DevOps experience.

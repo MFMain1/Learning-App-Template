@@ -10,7 +10,9 @@ import subject from './src/subject/config.js'
 //   GitHub Pages project site        -> '/<repo-name>/' (set automatically by .github/workflows/deploy.yml)
 const base = process.env.BASE_PATH || '/'
 
-const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
+const readJson = (file) => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'))
+const pkg = readJson('./package.json') // the app's own version
+const engine = readJson('./engine.json') // the engine version it runs (CHANGELOG.md)
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const now = new Date()
 const buildDate = `${String(now.getDate()).padStart(2, '0')}${MONTHS[now.getMonth()]}${now.getFullYear()}`
@@ -34,6 +36,7 @@ export default defineConfig({
   base,
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
+    __ENGINE_VERSION__: JSON.stringify(engine.version),
     __BUILD_DATE__: JSON.stringify(buildDate),
   },
   build: {
