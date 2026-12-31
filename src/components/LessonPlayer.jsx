@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { X, Zap, Trophy, Flame, ArrowRight, RotateCcw, Target, BookOpenText } from 'lucide-react'
 import HookCard from './steps/HookCard.jsx'
 import GeometryCard from './steps/GeometryCard.jsx'
@@ -16,6 +16,7 @@ import { stepIndex, getModule, getLesson, moduleLabel, lessonNumber, followingLe
 import { formatDuration, pct } from '../utils/format.js'
 import { XP } from '../utils/xp.js'
 import { makeDraft, readDraft } from '../utils/draft.js'
+import { stepInSession } from '../utils/fresh.js'
 import { QUESTION_TYPES } from '../questions/index.js'
 import { labels, ReferenceIcon, SkillsIcon } from '../utils/subject.js'
 
@@ -107,7 +108,11 @@ export default function LessonPlayer({ session: initial, save, onExit, onStartLe
 
   const index = run.questionIndex
   const qid = run.queue[index]
-  const current = stepIndex[qid]
+  // A question with fresh numbers gets them here, the same ones for as long as it is on screen.
+  const current = useMemo(() => {
+    const entry = stepIndex[qid]
+    return entry && { ...entry, step: stepInSession(entry.step, { startedAt: initial.startedAt }, index) }
+  }, [qid, index, initial.startedAt])
   const [draft] = useState(() => readDraft(initial, current?.step))
   const isRetry = !!run.results[qid] && !answered
   const clock = useSheetClock(`${index}-${qid}`)

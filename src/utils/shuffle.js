@@ -12,7 +12,8 @@ export function hash(str) {
   return h >>> 0
 }
 
-function rng(seed) {
+/** Random numbers 0..1 from a whole-number seed: the same seed always gives the same run. */
+export function rng(seed) {
   let a = seed
   return () => {
     a = (a + 0x6d2b79f5) | 0

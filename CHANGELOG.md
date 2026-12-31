@@ -4,6 +4,11 @@ The engine is everything outside `src/subject/` and `public/`. Its version is in
 
 How the number moves: the last part goes up for a fix, the middle part for something new, and the first part when the save changes shape or an app needs a change by hand to take the update.
 
+## 1.5.0 · 31Dec2026
+
+- A question can draw fresh numbers every time it is asked: in reviews, on a second look after a miss, when a lesson is repeated and when an exam is retaken. Closing the app in the middle keeps the same numbers.
+- Only questions written with a `fresh` block change. Every other question, and the save, stay as they were.
+
 ## 1.4.1 · 31Dec2026
 
 - Docs only, nothing changes on screen: how to start a new app from the Learning-App-Template project, the subject brief (`src/subject/BRIEF.md`), and the rule for changing the save.

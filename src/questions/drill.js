@@ -4,7 +4,7 @@
  * coaching stages first: pick the sheet entries, derive, work the numbers, then the answer.
  *
  * JSON: { id, type: 'drill', prompt, answer, unit?, accept?, tolerance?, answerText?, choices?,
- *         shortcut, sanity?, plan? | equations? }
+ *         shortcut, sanity?, plan? | equations?, fresh? }   fresh: new numbers each time (src/utils/fresh.js)
  */
 const str = (v) => typeof v === 'string' && v.trim().length > 0
 

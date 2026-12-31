@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { X, GraduationCap, Zap, Award, RotateCcw, Target, ChevronDown, CircleCheck, CircleX, Clock, ListChecks } from 'lucide-react'
 import QuestionFlow from './steps/QuestionFlow.jsx'
 import ProgressRing from './ui/ProgressRing.jsx'
@@ -11,6 +11,7 @@ import { formatDuration, pct } from '../utils/format.js'
 import { XP } from '../utils/xp.js'
 import { pickVerdict } from '../utils/plan.js'
 import { makeDraft, readDraft } from '../utils/draft.js'
+import { stepInSession } from '../utils/fresh.js'
 import { questionType } from '../questions/index.js'
 import { labels, ReferenceIcon } from '../utils/subject.js'
 
@@ -34,7 +35,12 @@ export default function ExamPlayer({ session: initial, save, onExit, onRetake })
 
   const index = run.questionIndex
   const qid = run.queue[index]
-  const current = examStepIndex[qid]
+  // Questions with fresh numbers get them from the place in this attempt, so a retake asks new ones.
+  const stepAt = (id, i) => stepInSession(examStepIndex[id]?.step, initial, i)
+  const current = useMemo(() => {
+    const entry = examStepIndex[qid]
+    return entry && { ...entry, step: stepInSession(entry.step, { startedAt: initial.startedAt }, index) }
+  }, [qid, index, initial.startedAt])
   const [draft] = useState(() => readDraft(initial, current?.step))
 
   const elapsedTotal = (r) => r.elapsedMs + (Date.now() - mountedAt)
@@ -125,7 +131,7 @@ export default function ExamPlayer({ session: initial, save, onExit, onRetake })
             </h2>
             <ol className="mt-2 space-y-2">
               {run.queue.map((id, i) => (
-                <ReviewItem key={id} n={i + 1} step={examStepIndex[id]?.step} answer={summary.answers[id] ?? null} />
+                <ReviewItem key={id} n={i + 1} step={stepAt(id, i)} answer={summary.answers[id] ?? null} />
               ))}
             </ol>
           </div>

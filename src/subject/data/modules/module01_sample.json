@@ -254,6 +254,78 @@
      }
     },
     {
+     "id": "m01-l1-f1",
+     "type": "drill",
+     "fresh": {
+      "numbers": {
+       "start": [
+        0,
+        20
+       ],
+       "v": [
+        2,
+        9
+       ],
+       "t": [
+        2,
+        6
+       ]
+      },
+      "let": {
+       "gain": "v * t",
+       "end": "start + gain"
+      },
+      "where": [
+       "start > 0 || t > 3"
+      ]
+     },
+     "prompt": "A cart moves at steady speed from $x = {{start}}$ m to $x = {{end}}$ m in {{t}} s. What is its velocity?",
+     "answer": "{{v}}",
+     "unit": "m/s",
+     "shortcut": "Gain over time: $({{end}} - {{start}}) / {{t}} = {{gain}} / {{t}} = {{v}}$ m/s. The starting point drops out.",
+     "plan": {
+      "find": "The cart's velocity, with new numbers every time you meet this question.",
+      "known": [
+       "Starts at $x = {{start}}$ m",
+       "Ends at $x = {{end}}$ m",
+       "Takes {{t}} s at steady speed"
+      ],
+      "pick": [
+       {
+        "eq": "eq-velocity",
+        "use": true,
+        "why": "Velocity is meters gained per second, and steady speed means any window gives the same ratio."
+       },
+       {
+        "eq": "eq-accel",
+        "use": false,
+        "why": "Nothing speeds up or slows down, so there is no acceleration to use."
+       },
+       {
+        "eq": "eq-const-accel",
+        "use": false,
+        "why": "Made for changing speed. You already have the distance and the time."
+       }
+      ],
+      "strategy": [
+       "Meters gained: the end minus the start.",
+       "Divide the gain by the time."
+      ],
+      "numbers": [
+       {
+        "ask": "How many meters does the cart gain between $x = {{start}}$ m and $x = {{end}}$ m?",
+        "answer": "{{gain}}",
+        "unit": "m",
+        "line": "$\\Delta x = {{end}} - {{start}} = {{gain}}$ m",
+        "move": "both-sides-add",
+        "hint": "Subtract where it starts from where it ends.",
+        "setup": "${{end}} - {{start}}$",
+        "why": "Only the change in position matters, not where the track begins."
+       }
+      ]
+     }
+    },
+    {
      "id": "m01-l1-p1",
      "type": "puzzle",
      "kind": "graph-match",
