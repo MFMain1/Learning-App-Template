@@ -82,6 +82,17 @@ export default {
   },
 
   /* ------------------------------------------------------------------ */
+  /* Timed practice                                                      */
+  /* ------------------------------------------------------------------ */
+
+  // For subjects that need speed as well as understanding: a sprint on Home with fresh problems
+  // from the skills in src/subject/data/practice.json. Off by default.
+  practice: {
+    enabled: false,
+    seconds: 120, // length of a sprint
+  },
+
+  /* ------------------------------------------------------------------ */
   /* Teaching styles                                                     */
   /* ------------------------------------------------------------------ */
 

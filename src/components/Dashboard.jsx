@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Flame, Zap, Brain, Play, ChevronRight, Wifi, WifiOff, LoaderCircle, CircleCheck, BookOpen, Map, GraduationCap } from 'lucide-react'
+import { Flame, Zap, Brain, Play, ChevronRight, Wifi, WifiOff, LoaderCircle, CircleCheck, BookOpen, Map, GraduationCap, Timer, ListChecks } from 'lucide-react'
 import { usePWAStatus, offlineSummary } from '../utils/pwa.js'
-import { countDue, currentStreak, nextDueDay, practicedToday } from '../utils/storage.js'
+import { countDue, currentStreak, dayKey, nextDueDay, practicedToday } from '../utils/storage.js'
 import { getModule, getLesson, lessonNumber, moduleLabel, nextLesson, nextExam, examsById, isKnownQuestion, totalAvailableLessons } from '../utils/curriculum.js'
 import { formatDayKey } from '../utils/format.js'
 import { subject } from '../utils/subject.js'
+import { practice, openSkills, checkDue, checkSkills, sprintName } from '../utils/practice.js'
 
 function OfflineBadge() {
   const pwa = usePWAStatus()
@@ -58,13 +59,16 @@ function StatTile({ icon: Icon, color, label, value, sub }) {
  * today: the current day key, so everything here follows the calendar when the app stays open overnight.
  * session: the unfinished lesson, review or exam that can be resumed, or null.
  */
-export default function Dashboard({ save, today, session, onResume, onStartLesson, onStartReview, onStartExam, onOpenMap }) {
+export default function Dashboard({ save, today, session, onResume, onStartLesson, onStartReview, onStartExam, onStartSprint, onStartCheck, onOpenMap }) {
   const streak = currentStreak(save, today)
   const due = countDue(save, isKnownQuestion, today)
   const nextDue = nextDueDay(save, isKnownQuestion, today)
   const next = nextLesson(save)
   const exam = nextExam(save)
   const completed = Object.keys(save.lessons).length
+  const sprintSkills = practice.enabled ? openSkills(save).length : 0
+  const check = practice.enabled ? checkDue(save) : null
+  const sprintsToday = practice.enabled ? save.history.filter((h) => h.type === 'sprint' && dayKey(h.completedAt) === today).length : 0
 
   let resume = null
   if (session) {
@@ -98,6 +102,25 @@ export default function Dashboard({ save, today, session, onResume, onStartLesso
         </div>
         <OfflineBadge />
       </div>
+
+      {check && (
+        <button
+          type="button"
+          onClick={onStartCheck}
+          className="mt-4 flex min-h-16 w-full items-center gap-3 rounded-3xl border border-accent-400/40 bg-accent-400/15 p-4 text-left active:scale-[0.99]"
+        >
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent-400/20 text-accent-200">
+            <ListChecks size={22} />
+          </div>
+          <div className="flex-1">
+            <div className="font-semibold text-white">{check === 'start' ? 'Start with a skill check' : `Skill check: phase ${check.number} is done`}</div>
+            <div className="text-xs text-slate-400">
+              {check === 'start' ? `${checkSkills.length} problems that record where you begin` : `The same ${checkSkills.length} skills with new numbers. See how far you have come`}
+            </div>
+          </div>
+          <ChevronRight size={18} className="text-slate-500" />
+        </button>
+      )}
 
       {/* Resume or start */}
       {resume ? (
@@ -161,6 +184,30 @@ export default function Dashboard({ save, today, session, onResume, onStartLesso
             </div>
           </div>
           <ChevronRight size={18} className="text-slate-500" />
+        </button>
+      )}
+
+      {practice.enabled && (
+        <button
+          type="button"
+          onClick={onStartSprint}
+          disabled={!sprintSkills}
+          className="mt-3 flex min-h-16 w-full items-center gap-3 rounded-3xl border border-accent-400/25 bg-accent-400/10 p-4 text-left active:scale-[0.99] disabled:border-white/5 disabled:bg-ink-800"
+        >
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent-400/20 text-accent-200">
+            <Timer size={22} />
+          </div>
+          <div className="flex-1">
+            <div className="font-semibold text-white">{sprintName.charAt(0).toUpperCase() + sprintName.slice(1)}</div>
+            <div className="text-xs text-slate-400">
+              {!sprintSkills
+                ? 'Finish a lesson to open your first skill'
+                : sprintsToday
+                  ? `${sprintsToday} done today. Go again any time`
+                  : `Fresh problems from ${sprintSkills === 1 ? 'one skill' : `${sprintSkills} skills`}`}
+            </div>
+          </div>
+          {sprintsToday > 0 ? <CircleCheck size={20} className="text-emerald-300" /> : <ChevronRight size={18} className="text-slate-500" />}
         </button>
       )}
 

@@ -17,6 +17,7 @@
 import { createStore, get, set } from 'idb-keyval'
 import { formatDate } from './format.js'
 import { subject } from './subject.js'
+import { skillRecord } from './speed.js'
 
 export const SCHEMA_VERSION = 1
 const APP_ID = subject.id
@@ -108,6 +109,7 @@ export function createDefaultSave(now = Date.now()) {
     // questionId -> SM-2 card { moduleId, lessonId, ef, reps, interval, lapses, due, lastReviewed, lastQuality, reviews }
     srs: {},
     // oldest first: { id, type, moduleId, lessonId, title, startedAt, completedAt, durationSec, accuracy, correct, total, retries, xp }
+    // timed practice (types sprint and check) adds skills: { skillId: { n, t } } (utils/speed.js)
     history: [],
     // examId -> { attempts, bestScore, lastScore, passedAt, lastTakenAt }
     exams: {},
@@ -348,6 +350,15 @@ export function practicedToday(s, today = dayKey()) {
 /* Lessons, session pointer, history                                   */
 /* ------------------------------------------------------------------ */
 
+/** Adds an entry and drops the oldest ones past the limit, but never a skill check: the first one is the starting point. */
+function addToHistory(s, entry) {
+  s.history.push(entry)
+  while (s.history.length > HISTORY_LIMIT) {
+    const oldest = s.history.findIndex((h) => h.type !== 'check')
+    s.history.splice(Math.max(0, oldest), 1)
+  }
+}
+
 export const lessonKey = (moduleId, lessonId) => `${moduleId}/${lessonId}`
 
 export function getLessonRecord(s, moduleId, lessonId) {
@@ -419,8 +430,7 @@ export function recordSessionComplete({ mode, moduleId, lessonId, title, started
       retries: results.length - correct,
       xp,
     }
-    s.history.push(entry)
-    if (s.history.length > HISTORY_LIMIT) s.history.splice(0, s.history.length - HISTORY_LIMIT)
+    addToHistory(s, entry)
     s.session = null
     return { entry, streak: s.profile.streak.current, totalXp: s.profile.xp }
   })
@@ -461,10 +471,41 @@ export function recordExamComplete({ examId, title, startedAt, durationSec, scor
       xp,
       passed,
     }
-    s.history.push(entry)
-    if (s.history.length > HISTORY_LIMIT) s.history.splice(0, s.history.length - HISTORY_LIMIT)
+    addToHistory(s, entry)
     s.session = null
     return { entry, streak: s.profile.streak.current, totalXp: s.profile.xp, record: s.exams[examId] }
+  })
+}
+
+/**
+ * Records a finished sprint or skill check: XP, streak and a history entry that carries the speed and accuracy of
+ * each skill. It leaves the resume point alone, so an unfinished lesson or exam is still there.
+ * answers: [{ skill, correct, seconds }]
+ */
+export function recordPractice({ type, title, startedAt, durationSec, answers, xp }) {
+  return commit((s) => {
+    const now = Date.now()
+    const correct = answers.filter((a) => a.correct).length
+    s.profile.xp += xp
+    touchStreak(s.profile, dayKey(now))
+    const entry = {
+      id: `${now.toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+      type,
+      moduleId: null,
+      lessonId: null,
+      title,
+      startedAt,
+      completedAt: now,
+      durationSec: Math.max(1, Math.round(durationSec)),
+      accuracy: correct / answers.length,
+      correct,
+      total: answers.length,
+      retries: 0,
+      xp,
+      skills: skillRecord(answers),
+    }
+    addToHistory(s, entry)
+    return { entry, streak: s.profile.streak.current, totalXp: s.profile.xp }
   })
 }
 

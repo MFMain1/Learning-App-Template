@@ -13,6 +13,23 @@ How the number moves: the last part goes up for a fix, the middle part for somet
 - For lesson authors: the content check runs in an app that has no lessons yet.
 - Apps that use none of this look and work as before, and the save keeps its shape.
 
+## 1.7.0 · 31Dec2026
+
+- New for apps with timed practice: a skill check. Home offers it before the first lesson to record where you begin, and again after each phase with new numbers.
+- The Progress tab shows your speed and accuracy for every skill, now and on your first day, with a chart by day. A speed target appears once you get 9 of 10 right.
+- The first skill check stays in the history for good.
+
+## 1.6.0 · 31Dec2026
+
+- New, off by default: a timed sprint on Home. It mixes fresh problems from the skills you have learned for 2 minutes. A miss stops the clock and shows the method. Closing it early keeps the answers so far, and an unfinished lesson stays where it was.
+- Each sprint is saved with the speed and accuracy of every skill in it.
+- Apps that leave `practice` out of their config look and behave as before.
+
+## 1.5.0 · 31Dec2026
+
+- A question can draw fresh numbers every time it is asked: in reviews, on a second look after a miss, when a lesson is repeated and when an exam is retaken. Closing the app in the middle keeps the same numbers.
+- Only questions written with a `fresh` block change. Every other question, and the save, stay as they were.
+
 ## 1.4.1 · 31Dec2026
 
 - Docs only, nothing changes on screen: how to start a new app from the Learning-App-Template project, the subject brief (`src/subject/BRIEF.md`), and the rule for changing the save.

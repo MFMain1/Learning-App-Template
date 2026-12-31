@@ -39,6 +39,7 @@ src/subject/                   THE SUBJECT (change these for a new app)
     curriculum.json            phases and module slots (the roadmap on the Path tab)
     modules/*.json             lessons, reference sheet entries and the module exam, auto-loaded
     exams/phaseN.json          end-of-phase exams, auto-loaded
+    practice.json              skills for timed practice (optional, see "Timed practice")
     mathMoves.json             skills refreshers that guided steps point to (the Math moves tab)
 public/                        favicon.svg and the PNG install icons made from it
 
@@ -64,6 +65,7 @@ engine.json, CHANGELOG.md      the engine version and what each version changed
 - Identity: `id` (the storage key, unique per app because all apps on one GitHub Pages site share storage space), `name`, `shortName` (under the Home Screen icon), `description`, `tagline`.
 - Look: `theme.background` and `theme.phaseColors`. The accent color is in `src/subject/theme.css`, which lists ready-made palettes. Optional `theme.simColors` and `theme.diagramColors` restyle the simulation canvas and the reference sheet diagrams; leave them out to keep the default colors.
 - Words on screen: `labels.reference` (what the reference sheet is called: Equations, Key ideas, Rules, Glossary), `labels.skills` (the Math moves tab, or `enabled: false` to hide it; optional `why` renames the reason on each refresher), `labels.module` (the field names on the Path tab), optional `labels.questions` (the names above `sort`, `order` and `spot` questions, for example `{ "sort": "Sort the claims" }`).
+- Timed practice: `practice.enabled` turns the sprint on (off by default) and `practice.seconds` sets its length.
 - Teaching styles: `teaching.hook`, `teaching.picture`, `teaching.explain`, `teaching.sanity` hold the names and section titles of the four card types. The default follows the physics app (Carlo Rovelli hook, Newton Principia picture, Feynman plain words, Feynman sanity checks).
 - Content rules: `rules` sets what `npm run check` enforces: derivation minimums by phase, exam sizes, entries per lesson, required sanity checks, the opening story length, deep dive size, and banned words.
 
@@ -113,10 +115,58 @@ Unfinished work: there is one resume point, for a lesson, a review or an exam. I
    - Number steps (lessons): `plan.numbers`, a list of `{ "ask", "answer", "unit", "line", "hint", "why" }` with optional `setup`, `move`, `accept`, `tolerance`, or `choices`. Stop one step short of the final answer.
    - Exam questions carry no moves or number steps.
 7. Difficulty: `rules.ramp` sets the minimum derivation-first questions per lesson, module and exam for each phase.
-8. Module `exam`: `{ "passMark", "minutes", "questions": [...] }` with at least `rules.moduleExamMin` questions. Each phase with written modules needs `src/subject/data/exams/phaseN.json` (`{ "id", "phase", "passMark", "minutes", "questions" }`) with at least `rules.phaseExamPerModule` questions per written module, each tagged `"module"`.
-9. Every step id is unique across all modules (it is the spaced-repetition key). `<lessonId>-hook` and `<stepId>-math` are reserved. Never rename a graded id once it has shipped, or saved progress for it is lost.
-10. Inline math goes between `$...$`; backslashes are doubled in JSON (`\\frac`).
-11. Run `npm run check`, fix anything it lists, then `npm run build`.
+8. Fresh numbers (optional, keypad and choice questions): a `fresh` block turns a question into a pattern. The app draws new numbers every time it is asked: in each review, on a second look after a miss, when a lesson is repeated and when an exam is retaken. Closing the app keeps the numbers. The id stays the same, so spaced review schedules the skill.
+
+   ```json
+   {
+     "id": "m01-l1-d9",
+     "type": "drill",
+     "fresh": {
+       "numbers": { "a": [12, 89], "b": { "from": 10, "to": 90, "step": 10 }, "c": { "oneOf": [5, 25, 50] } },
+       "let": { "sum": "a + b" },
+       "where": ["a % 10 != 0", "sum < 100"]
+     },
+     "prompt": "What is {{a}} + {{b}}?",
+     "answer": "{{sum}}",
+     "shortcut": "Tens first: {{a - a % 10 + b}}, then {{a % 10}} more is {{sum}}."
+   }
+   ```
+
+   `numbers` lists what is drawn, `let` works out further values in order, and `where` lists rules every draw has to meet, so the answer always comes out clean. Any text in the question, its plan and its sanity check can hold `{{expression}}`, or `{{expression:2}}` for two decimals. Derivations (`plan.derive`) stay as written. Expressions know `+ - * / % ^`, comparisons, `&&`, `||`, brackets and `abs min max floor ceil round sqrt gcd`. The content check draws 300 problems from each pattern and reports any that break a rule, do not fit the keypad or repeat too often. The code is `src/utils/fresh.js`; `m01-l1-f1` in the sample module is a worked example.
+9. Module `exam`: `{ "passMark", "minutes", "questions": [...] }` with at least `rules.moduleExamMin` questions. Each phase with written modules needs `src/subject/data/exams/phaseN.json` (`{ "id", "phase", "passMark", "minutes", "questions" }`) with at least `rules.phaseExamPerModule` questions per written module, each tagged `"module"`.
+10. Every step id is unique across all modules (it is the spaced-repetition key). `<lessonId>-hook` and `<stepId>-math` are reserved. Never rename a graded id once it has shipped, or saved progress for it is lost.
+11. Inline math goes between `$...$`; backslashes are doubled in JSON (`\\frac`).
+12. Run `npm run check`, fix anything it lists, then `npm run build`.
+
+## Timed practice
+
+For a subject that needs speed as well as understanding, set `practice: { enabled: true, seconds: 120 }` in the config and list the skills in `src/subject/data/practice.json`. Home then shows a sprint: fresh problems from every open skill, mixed, until the time is up. A right answer moves straight on. A miss stops the clock and shows the answer and the method. The sprint picks more often the skills that are new, slow or missed, and never the same one twice in a row. It leaves an unfinished lesson alone, and closing it early keeps the answers so far.
+
+```json
+{
+  "skills": [
+    {
+      "id": "add-two-digits",
+      "name": "Adding two digits",
+      "lesson": "m01-l1",
+      "par": 6,
+      "problems": [{ "fresh": { ... }, "prompt": "{{a}} + {{b}}", "answer": "{{sum}}", "shortcut": "..." }]
+    }
+  ]
+}
+```
+
+- `id` names the skill in the saved speed record, so never rename one that has shipped.
+- `lesson` (optional): the skill opens when that lesson is finished. Without it, the skill is open from the start.
+- `par`: the seconds a practiced answer takes.
+- `check` (optional, next to `skills`): `{ "skills": [ids in order] }`, about 20 of them, repeats allowed. It turns on the skill check, described below.
+- `problems`: one or more patterns with fresh numbers, written like a keypad or choice question without an id or a plan.
+
+The skill check asks the same skills in the same order every time, with new numbers, no time limit and no feedback until the end. Home offers it before the first lesson and again when a phase is finished, and the Progress tab can start it any time. It counts only when it is finished. The first check is never dropped from the history.
+
+The Progress tab shows the first and the latest check, then every practiced skill: typical seconds per right answer now and on the first day, accuracy over the last answers, and a chart by day. A speed target (`par`) appears only at 9 of 10 right, so accuracy comes first.
+
+Each sprint and check adds one entry to the history with the speed and accuracy of every skill in it (`src/utils/speed.js`). The save keeps its shape, and an older version of the app ignores the extra field.
 
 ## Question types
 

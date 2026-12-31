@@ -26,6 +26,10 @@
  *      have a first hint and a why, derivation moves name a move from src/subject/data/mathMoves.json,
  *      and keypad answers fit the keypad. Exams carry no guided steps.
  *  12. Question types: each graded question's own rules, from src/questions/<type>.js.
+ *  13. Fresh numbers: a question with "fresh" is drawn hundreds of times. Every draw has to follow its
+ *      rules, fit the keypad and pass the checks above, and there have to be enough different ones.
+ *  14. Timed practice: every skill in src/subject/data/practice.json has a target time and problems with
+ *      fresh numbers, each checked the same way.
  * It also checks that every bit of TeX renders, ids are unique, simulations and diagrams exist,
  * and the wording rules hold (no em dashes, no banned words or text from rules).
  *
@@ -37,6 +41,7 @@ import { fileURLToPath } from 'node:url'
 import katex from 'katex'
 import subject from '../src/subject/config.js'
 import { QUESTION_RULES } from '../src/questions/rules.js'
+import { FUNCTIONS, SLOT, drawNumbers, expression, freshStep, valuesOf } from '../src/utils/fresh.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dataDir = path.join(root, 'src/subject/data')
@@ -86,7 +91,7 @@ const TEX_KEYS = new Set(['equation', 'limit', 'tex', 'result', 'steps'])
 const errors = []
 const warnings = []
 const seenIds = new Map()
-const stats = { tex: 0, steps: 0, lessons: 0, equations: 0, examQuestions: 0, derivations: 0, guided: 0, moves: 0, numberSteps: 0 }
+const stats = { tex: 0, steps: 0, lessons: 0, equations: 0, examQuestions: 0, derivations: 0, guided: 0, moves: 0, numberSteps: 0, fresh: 0, skills: 0 }
 
 const str = (v) => typeof v === 'string' && v.trim().length > 0
 const strList = (v, min = 1) => Array.isArray(v) && v.length >= min && v.every(str)
@@ -98,6 +103,11 @@ function checkTex(tex, where, display = false) {
   } catch (e) {
     errors.push(`${where}: TeX does not render (${e.message.replace(/^KaTeX parse error: /, '')})`)
   }
+}
+
+/** A question with fresh numbers, with a 1 in every {{slot}}, so its wording and TeX can be checked as they stand. */
+function withoutSlots({ fresh: _fresh, ...step }) {
+  return JSON.parse(JSON.stringify(step).replace(SLOT, '1'))
 }
 
 /** Walks every string: TeX must render, no em dashes or double hyphens, no banned words, no ChemE. */
@@ -112,7 +122,7 @@ function checkStrings(node, where, key = '') {
   } else if (Array.isArray(node)) {
     node.forEach((x, i) => checkStrings(x, `${where}[${i}]`, key))
   } else if (node && typeof node === 'object') {
-    for (const [k, v] of Object.entries(node)) {
+    for (const [k, v] of Object.entries(node.fresh ? withoutSlots(node) : node)) {
       if (TEX_KEYS.has(k) && typeof v === 'string') checkTex(v, `${where}.${k}`, true)
       // "steps" is TeX lines in a derivation but lesson step objects in a lesson: check each kind.
       else if (TEX_KEYS.has(k) && Array.isArray(v)) v.forEach((t, i) => (typeof t === 'string' ? checkTex(t, `${where}.${k}[${i}]`, true) : checkStrings(t, `${where}.${k}[${i}]`, k)))
@@ -342,8 +352,74 @@ function checkRung(r, where, kind) {
   }
 }
 
+const FRESH_DRAWS = 300 // problems drawn from each pattern
+const FRESH_MIN = 12 // different problems a pattern has to give
+const FRESH_MAX_TRIES = 200 // draws one problem may take before its rules count as too tight
+
+/** Checks a "fresh" block and returns one problem drawn from it, or null when the pattern is broken. */
+function checkFresh(raw, where) {
+  stats.fresh++
+  const before = errors.length
+  const { numbers, let: worked = {}, where: rules = [] } = raw.fresh
+  if (raw.sim || raw.given) errors.push(`${where}: "fresh" works for keypad and choice questions, not for simulations or graphs`)
+  if (!numbers || typeof numbers !== 'object' || !Object.keys(numbers).length) {
+    errors.push(`${where}.fresh: needs "numbers", for example { "a": [12, 89] }`)
+    return null
+  }
+  const known = new Set()
+  const name = (n) => {
+    if (!/^[A-Za-z][A-Za-z0-9]*$/.test(n) || Object.hasOwn(FUNCTIONS, n)) errors.push(`${where}.fresh: "${n}" cannot be a name (letters and digits, starting with a letter, and not a function)`)
+    if (known.has(n)) errors.push(`${where}.fresh: "${n}" is named twice`)
+    known.add(n)
+  }
+  const reads = (src, at) => {
+    try {
+      for (const n of expression(src).names) if (!known.has(n)) errors.push(`${at}: "${n}" is not one of the numbers`)
+    } catch (e) {
+      errors.push(`${at}: ${e.message}`)
+    }
+  }
+  for (const [n, range] of Object.entries(numbers)) {
+    const { count, at } = valuesOf(range)
+    if (!(count >= 1) || !Number.isFinite(at(0)) || !Number.isFinite(at(count - 1))) errors.push(`${where}.fresh.numbers.${n}: use [lowest, highest], { "from", "to", "step" } or { "oneOf": [...] }`)
+    name(n)
+  }
+  for (const [n, src] of Object.entries(worked)) {
+    reads(src, `${where}.fresh.let.${n}`)
+    name(n)
+  }
+  if (!Array.isArray(rules)) errors.push(`${where}.fresh.where: must be a list of rules`)
+  else rules.forEach((src, i) => reads(src, `${where}.fresh.where[${i}]`))
+  const { fresh: _fresh, ...text } = raw
+  for (const m of JSON.stringify(text).matchAll(SLOT)) reads(m[1], where)
+  if (errors.length > before) return null
+
+  const seen = new Set()
+  for (let i = 0; i < FRESH_DRAWS; i++) {
+    const draw = drawNumbers(raw.fresh, `check ${i}`)
+    if (!draw.ok || draw.tries > FRESH_MAX_TRIES) {
+      errors.push(`${where}.fresh: the rules in "where" are too tight for the numbers (a draw took ${draw.tries} tries)`)
+      return null
+    }
+    const step = freshStep(raw, `check ${i}`)
+    const numbersText = Object.entries(draw.vars).map(([k, v]) => `${k} = ${v}`).join(', ')
+    const bad = [step.answer, step.tolerance ?? 1, ...(step.accept ?? [])].some((x) => !Number.isFinite(x))
+    if (bad || /NaN|Infinity|\{\{/.test(JSON.stringify(step))) errors.push(`${where}.fresh: something does not work out with ${numbersText}`)
+    if (!Array.isArray(step.choices) && String(step.answer).length > KEYPAD_MAX) errors.push(`${where}.fresh: the answer ${step.answer} does not fit the keypad with ${numbersText}`)
+    if (Array.isArray(step.choices) && new Set(step.choices).size < step.choices.length) errors.push(`${where}.fresh: two choices are the same with ${numbersText}`)
+    if (typeof step.tolerance === 'number' && !(step.tolerance > 0)) errors.push(`${where}.fresh: "tolerance" is not above 0 with ${numbersText}`)
+    if (errors.length > before) return null
+    seen.add(step.prompt)
+    if (i < 3) checkStrings(step, `${where} (with ${numbersText})`)
+  }
+  if (seen.size < FRESH_MIN) errors.push(`${where}.fresh: gives only ${seen.size} different problems, it needs at least ${FRESH_MIN}`)
+  return errors.length > before ? null : freshStep(raw, 'check 0')
+}
+
 /** Shared checks for every graded question, in a lesson or an exam. */
-function checkGraded(s, where, ctx) {
+function checkGraded(raw, where, ctx) {
+  const s = raw.fresh ? checkFresh(raw, where) : raw
+  if (!s) return
   stats.steps++
   if (!str(s.id)) errors.push(`${where}: question needs "id"`)
   else if (seenIds.has(s.id)) errors.push(`${where}: id already used in ${seenIds.get(s.id)} (ids are the spaced-repetition and exam keys)`)
@@ -501,6 +577,47 @@ for (const ph of roadmap.phases) {
   if (written.length && !examPhases.has(ph.id)) errors.push(`src/subject/data/exams: ${ph.id} has written modules but no end-of-phase exam file`)
 }
 
+/* ---------------- timed practice ---------------- */
+
+const practiceFile = path.join(dataDir, 'practice.json')
+if (fs.existsSync(practiceFile)) {
+  let data = {}
+  try {
+    data = JSON.parse(fs.readFileSync(practiceFile, 'utf8'))
+  } catch (e) {
+    errors.push(`practice.json: not valid JSON (${e.message})`)
+  }
+  const lessonIds = new Set(modules.flatMap(({ mod }) => (mod.lessons ?? []).map((l) => l.id)))
+  const seen = new Set()
+  ;(data.skills ?? []).forEach((s, i) => {
+    stats.skills++
+    const where = `practice.json > ${s?.id ?? `skills[${i}]`}`
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(s?.id ?? '')) errors.push(`${where}: needs "id" in lowercase letters, digits and dashes (it names the skill in the saved speed record)`)
+    if (seen.has(s.id)) errors.push(`${where}: id used twice`)
+    seen.add(s.id)
+    if (!str(s.name) || s.name.length > 30) errors.push(`${where}: needs "name", 30 characters at most`)
+    if (!(s.par > 0)) errors.push(`${where}: needs "par", the seconds a practiced answer takes`)
+    if (s.lesson !== undefined && !lessonIds.has(s.lesson)) warnings.push(`${where}: lesson "${s.lesson}" is not written yet, so this skill stays closed`)
+    checkStrings({ name: s.name }, where)
+    if (!Array.isArray(s.problems) || !s.problems.length) return errors.push(`${where}: needs "problems", at least one pattern`)
+    s.problems.forEach((p, j) => {
+      const at = `${where}.problems[${j}]`
+      if (!p?.fresh) return errors.push(`${at}: needs "fresh", so every problem has new numbers`)
+      const step = checkFresh(p, at)
+      if (step) QUESTION_RULES.drill.check(step, (msg) => errors.push(`${at}: ${msg}`), { simTypes: SIM_TYPES })
+    })
+  })
+  if (data.check !== undefined) {
+    const list = data.check?.skills
+    if (!Array.isArray(list) || list.length < 5) errors.push('practice.json > check: needs "skills", at least 5 skill ids in the order they are asked (repeats are fine)')
+    else list.forEach((id, i) => !seen.has(id) && errors.push(`practice.json > check.skills[${i}]: "${id}" is not one of the skills`))
+  }
+}
+if (subject.practice?.enabled) {
+  if (!stats.skills) errors.push('src/subject/config.js: practice is enabled, so src/subject/data/practice.json needs at least one skill')
+  if (subject.practice.seconds !== undefined && !(subject.practice.seconds >= 30)) errors.push('src/subject/config.js: "practice.seconds" must be 30 or more')
+}
+
 /* ---------------- subject identity ---------------- */
 
 // Every app on one GitHub Pages site shares storage space, so each needs its own "id".
@@ -532,5 +649,5 @@ if (errors.length) {
 console.log(
   `Content check passed for ${subject.name}: ${modules.length} modules, ${stats.lessons} lessons, ${stats.steps} steps and questions, ${stats.equations} sheet entries, ` +
     `${phaseExams.length + modules.length} exams (${stats.examQuestions} questions), ${stats.derivations} derivations ` +
-    `(${stats.guided} guided, ${stats.moves} moves), ${stats.numberSteps} number steps, ${mathMovesData.moves.length} math moves, ${stats.tex} math expressions.`,
+    `(${stats.guided} guided, ${stats.moves} moves), ${stats.numberSteps} number steps, ${stats.fresh} fresh number patterns, ${stats.skills} practice skills, ${mathMovesData.moves.length} math moves, ${stats.tex} math expressions.`,
 )
