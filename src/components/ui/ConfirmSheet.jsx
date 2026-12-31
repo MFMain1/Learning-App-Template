@@ -2,7 +2,7 @@
  * Bottom sheet confirmation, reachable with a thumb. Used instead of window.confirm.
  * altLabel, onAlt: an optional second choice that erases something, shown under the main one.
  */
-export default function ConfirmSheet({ title, body, confirmLabel, onConfirm, onCancel, danger, altLabel = null, onAlt }) {
+export default function ConfirmSheet({ title, body, confirmLabel, onConfirm, onCancel, danger, altLabel = null, onAlt, cancelLabel = 'Cancel' }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end bg-black/60" onClick={onCancel} role="dialog" aria-modal="true" aria-label={title}>
       <div
@@ -26,7 +26,7 @@ export default function ConfirmSheet({ title, body, confirmLabel, onConfirm, onC
               </button>
             )}
             <button type="button" onClick={onCancel} className="min-h-14 w-full rounded-2xl bg-ink-700 text-base font-semibold text-white active:scale-[0.98]">
-              Cancel
+              {cancelLabel}
             </button>
           </div>
         </div>

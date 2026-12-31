@@ -4,6 +4,12 @@ The engine is everything outside `src/subject/` and `public/`. Its version is in
 
 How the number moves: the last part goes up for a fix, the middle part for something new, and the first part when the save changes shape or an app needs a change by hand to take the update.
 
+## 1.7.0 · 31Dec2026
+
+- New for apps with timed practice: a skill check. Home offers it before the first lesson to record where you begin, and again after each phase with new numbers.
+- The Progress tab shows your speed and accuracy for every skill, now and on your first day, with a chart by day. A speed target appears once you get 9 of 10 right.
+- The first skill check stays in the history for good.
+
 ## 1.6.0 · 31Dec2026
 
 - New, off by default: a timed sprint on Home. It mixes fresh problems from the skills you have learned for 2 minutes. A miss stops the clock and shows the method. Closing it early keeps the answers so far, and an unfinished lesson stays where it was.

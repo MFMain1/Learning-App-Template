@@ -159,9 +159,14 @@ For a subject that needs speed as well as understanding, set `practice: { enable
 - `id` names the skill in the saved speed record, so never rename one that has shipped.
 - `lesson` (optional): the skill opens when that lesson is finished. Without it, the skill is open from the start.
 - `par`: the seconds a practiced answer takes.
+- `check` (optional, next to `skills`): `{ "skills": [ids in order] }`, about 20 of them, repeats allowed. It turns on the skill check, described below.
 - `problems`: one or more patterns with fresh numbers, written like a keypad or choice question without an id or a plan.
 
-Each sprint adds one entry to the history with the speed and accuracy of every skill in it (`src/utils/speed.js`). The save keeps its shape, and an older version of the app ignores the extra field.
+The skill check asks the same skills in the same order every time, with new numbers, no time limit and no feedback until the end. Home offers it before the first lesson and again when a phase is finished, and the Progress tab can start it any time. It counts only when it is finished. The first check is never dropped from the history.
+
+The Progress tab shows the first and the latest check, then every practiced skill: typical seconds per right answer now and on the first day, accuracy over the last answers, and a chart by day. A speed target (`par`) appears only at 9 of 10 right, so accuracy comes first.
+
+Each sprint and check adds one entry to the history with the speed and accuracy of every skill in it (`src/utils/speed.js`). The save keeps its shape, and an older version of the app ignores the extra field.
 
 ## Adding a question type
 
