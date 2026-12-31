@@ -59,6 +59,8 @@ const KEYPAD_MAX = 10 // characters the in-app keypad accepts
 
 const SANITY_KINDS = new Set(['limit', 'scaling'])
 const R = subject.rules
+/** Card names from the config, so messages match what the learner sees. */
+const CARD = { hook: subject.teaching?.hook?.label ?? 'hook', picture: subject.teaching?.picture?.label ?? 'picture', explain: subject.teaching?.explain?.label ?? 'explain' }
 
 /**
  * Difficulty ramp: minimum number of derivation-first problems ("plan.derive").
@@ -137,8 +139,8 @@ const hasSymbols = (text) => typeof text === 'string' && text.includes('$')
 function checkIntuition(s, where) {
   for (const k of ['title', 'doing', 'what', 'measures', 'why', 'everyday']) if (!str(s[k])) errors.push(`${where}: refresher step needs "${k}"${k === 'everyday' ? ' (a relatable everyday application)' : ''}`)
   if (s.bridge !== undefined) errors.push(`${where}: "bridge" was removed (30Nov2026); put a relatable everyday application in "everyday"`)
-  for (const k of ['title', 'doing']) if (hasSymbols(s[k])) errors.push(`${where}: "${k}" shows on the Geometric Truth card, so no $math$ in it`)
-  if (hasSymbols(s.geometry?.see)) errors.push(`${where}: "geometry.see" shows on the Geometric Truth card, so no $math$ in it`)
+  for (const k of ['title', 'doing']) if (hasSymbols(s[k])) errors.push(`${where}: "${k}" shows on the ${CARD.picture} card, so no $math$ in it`)
+  if (hasSymbols(s.geometry?.see)) errors.push(`${where}: "geometry.see" shows on the ${CARD.picture} card, so no $math$ in it`)
   if (s.sim) {
     checkSim(s.sim, where)
     if (!str(s.geometry?.see)) errors.push(`${where}: a card with a simulation needs "geometry": { "see": ... } (geometry first)`)
@@ -379,8 +381,8 @@ for (const { file, mod } of modules) {
     if (!str(lesson.title)) errors.push(`${lw}: lesson needs "title"`)
     const hook = lesson.hook
     for (const k of ['image', 'wonder', 'relational']) {
-      if (!str(hook?.[k])) errors.push(`${lw}: lesson needs "hook.${k}" (The Big Picture: image, wonder, relational view)`)
-      else if (hasSymbols(hook[k])) errors.push(`${lw}: "hook.${k}" is on The Big Picture card, so no $math$ in it`)
+      if (!str(hook?.[k])) errors.push(`${lw}: lesson needs "hook.${k}" (${CARD.hook}: image, wonder, relational view)`)
+      else if (hasSymbols(hook[k])) errors.push(`${lw}: "hook.${k}" is on the ${CARD.hook} card, so no $math$ in it`)
     }
     if (str(hook?.image) && sentences(hook.image) > HOOK_MAX) errors.push(`${lw}: "hook.image" is the opening story, keep it to ${HOOK_MAX} sentences (it has ${sentences(hook.image)})`)
 
@@ -413,8 +415,8 @@ for (const { file, mod } of modules) {
     const mathIds = new Set(steps.filter((s) => s.type === 'intuition').map((s) => `${s.id}-math`))
     steps.forEach((s, stepIndex) => {
       const where = `${lw} > ${s.id ?? '(step without id)'}`
-      if (s.id === hookStepId) errors.push(`${where}: "${hookStepId}" is reserved for The Big Picture card`)
-      else if (mathIds.has(s.id)) errors.push(`${where}: "${s.id}" is reserved for a What, How & Why card`)
+      if (s.id === hookStepId) errors.push(`${where}: "${hookStepId}" is reserved for the ${CARD.hook} card`)
+      else if (mathIds.has(s.id)) errors.push(`${where}: "${s.id}" is reserved for a ${CARD.explain} card`)
       if (s.type === 'intuition') {
         stats.steps++
         if (!str(s.id)) errors.push(`${where}: step needs "id"`)
