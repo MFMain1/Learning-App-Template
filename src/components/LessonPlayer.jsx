@@ -15,6 +15,7 @@ import { saveSessionPointer, recordSessionComplete } from '../utils/storage.js'
 import { stepIndex, getModule, getLesson, moduleLabel, lessonNumber, followingLesson } from '../utils/curriculum.js'
 import { formatDuration, pct } from '../utils/format.js'
 import { XP } from '../utils/xp.js'
+import { makeDraft, readDraft } from '../utils/draft.js'
 import { QUESTION_TYPES } from '../questions/index.js'
 import { labels, ReferenceIcon, SkillsIcon } from '../utils/subject.js'
 
@@ -91,12 +92,14 @@ export function HeaderButton({ icon: Icon, label, onClick, color }) {
  * button opens the reference sheet at any moment without losing place.
  * A missed question is appended to the end of the queue and keeps
  * coming back until it is answered correctly. After every answer and every Continue, the exact
- * position is written to IndexedDB, so closing the app resumes on the same question.
+ * position is written to IndexedDB, and so is every pick and move inside a multi-step question, so
+ * closing the app resumes in the same place.
  *
- * session: { mode, moduleId, lessonId, title, queue, questionIndex, results, xp, startedAt, elapsedMs }
+ * session: { mode, moduleId, lessonId, title, queue, questionIndex, results, xp, startedAt, elapsedMs, draft? }
  */
 export default function LessonPlayer({ session: initial, save, onExit, onStartLesson }) {
-  const [run, setRun] = useState(initial)
+  // The draft (the place inside one question) belongs to the saved pointer, never to the run.
+  const [run, setRun] = useState({ ...initial, draft: undefined })
   const [answered, setAnswered] = useState(false)
   const [summary, setSummary] = useState(null)
   const [sheet, setSheet] = useState(null) // 'equations' | 'deepdive' | null
@@ -105,6 +108,7 @@ export default function LessonPlayer({ session: initial, save, onExit, onStartLe
   const index = run.questionIndex
   const qid = run.queue[index]
   const current = stepIndex[qid]
+  const [draft] = useState(() => readDraft(initial, current?.step))
   const isRetry = !!run.results[qid] && !answered
   const clock = useSheetClock(`${index}-${qid}`)
 
@@ -124,6 +128,7 @@ export default function LessonPlayer({ session: initial, save, onExit, onStartLe
   const elapsedTotal = (r) => r.elapsedMs + (Date.now() - mountedAt)
 
   const persist = (r) => saveSessionPointer({ ...r, elapsedMs: elapsedTotal(r) })
+  const saveDraft = (flow) => persist({ ...run, draft: makeDraft(current.step, index, flow) })
 
   const xpFor = ({ correct, seconds, type }) => {
     if (!correct) return 0
@@ -295,7 +300,7 @@ export default function LessonPlayer({ session: initial, save, onExit, onStartLe
       ) : current.step.type === 'math' ? (
         <MathCard key={key} {...stepProps} />
       ) : (
-        <QuestionFlow key={key} {...stepProps} />
+        <QuestionFlow key={key} {...stepProps} draft={index === initial.questionIndex ? draft : null} onDraft={saveDraft} />
       )}
       <LessonSheets sheet={sheet} onClose={closeSheet} save={save} current={sheetCurrent} deepDiveLesson={sheetLesson} />
     </div>

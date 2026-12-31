@@ -9,6 +9,7 @@ import StepFrame, { PrimaryButton, StepChip } from './StepFrame.jsx'
 import { parseAnswer } from '../../utils/answers.js'
 import { getMathMove } from '../../utils/mathMoves.js'
 import { XP } from '../../utils/xp.js'
+import { useReport } from '../../utils/draft.js'
 
 const SHOW_ME_AFTER = 3 // wrong keypad tries, with every hint open, before "Show me the number" appears
 
@@ -44,18 +45,21 @@ const answerText = (rung) => (Array.isArray(rung.choices) ? rung.choices[rung.an
  *           line (TeX for derive, rich text for numbers), move?, hint?, setup?, why? }]
  * start: lines already on the board. goal/result: the derived formula (derive only).
  * seed: the question id, for the shuffled order of choices. onSwitch: offered before the first try, "do it in one go". onDone({ lines, allFirstTry, firstTryCount })
+ * saved, onProgress: the place reached on this stage, for resuming after the app was closed.
  */
-export default function LadderStage({ seed, kind, rungs, start = [], goal = null, result = null, header = null, stepLabel, title, work, finalNote = null, nextLabel, onSwitch = null, switchLabel = null, onDone }) {
-  const [index, setIndex] = useState(0)
-  const [lines, setLines] = useState(start)
-  const [firstTry, setFirstTry] = useState([]) // per completed rung
-  const [choice, setChoice] = useState(null)
-  const [input, setInput] = useState('')
-  const [crossed, setCrossed] = useState(() => new Set())
-  const [wrong, setWrong] = useState(0)
-  const [hintLevel, setHintLevel] = useState(0)
-  const [shown, setShown] = useState(false) // keypad safety valve used
-  const [solved, setSolved] = useState(false)
+export default function LadderStage({ seed, kind, rungs, start = [], goal = null, result = null, header = null, stepLabel, title, work, finalNote = null, nextLabel, onSwitch = null, switchLabel = null, onDone, saved = null, onProgress }) {
+  const [index, setIndex] = useState(saved?.index ?? 0)
+  const [lines, setLines] = useState(saved?.lines ?? start)
+  const [firstTry, setFirstTry] = useState(saved?.firstTry ?? []) // per completed rung
+  const [choice, setChoice] = useState(saved?.choice ?? null)
+  const [input, setInput] = useState(saved?.input ?? '')
+  const [crossed, setCrossed] = useState(() => new Set(saved?.crossed))
+  const [wrong, setWrong] = useState(saved?.wrong ?? 0)
+  const [hintLevel, setHintLevel] = useState(saved?.hintLevel ?? 0)
+  const [shown, setShown] = useState(saved?.shown ?? false) // keypad safety valve used
+  const [solved, setSolved] = useState(saved?.solved ?? false)
+  // An answer is kept once it is right. Half-typed digits are not, so typing never writes to storage.
+  useReport({ index, lines, firstTry, choice: solved ? choice : null, input: solved ? input : '', crossed: [...crossed], wrong, hintLevel, shown, solved }, onProgress)
 
   const rung = rungs[index]
   const last = index === rungs.length - 1

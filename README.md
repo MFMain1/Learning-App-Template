@@ -90,6 +90,8 @@ The reference tab (and the header button inside any lesson or exam) opens the re
 
 Exams: every module ends with a module exam (opens when its lessons are done) and every phase with a phase exam (opens when its modules and their exams are done). No feedback until the end, each part scored, pass at the pass mark, best score kept, resumable.
 
+Unfinished work: there is one resume point, for a lesson, a review or an exam. It is saved after every answer, pick, move and hint, so closing the app inside a multi-step question keeps the place (`src/utils/draft.js`). Starting something else while it holds progress asks first. A new version of the app installs in the background and reloads only on Home, never in the middle of a lesson, review or exam.
+
 ## Adding a module
 
 1. Create `src/subject/data/modules/moduleNN_short_name.json` with `"id": "moduleNN"` matching a slot in `src/subject/data/curriculum.json`. The sample `module01_sample.json` shows every field in use.

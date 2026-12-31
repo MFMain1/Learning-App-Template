@@ -58,8 +58,8 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      // New versions install in the background and take over on the next launch.
-      // Lesson progress lives in IndexedDB, so an update never loses your place.
+      // New versions install in the background. The page reloads into them on the Home tab or on
+      // the next launch, never during a lesson, review or exam (src/utils/pwa.js, src/App.jsx).
       registerType: 'autoUpdate',
       // We register the service worker ourselves in src/utils/pwa.js so the UI can show its status.
       injectRegister: false,

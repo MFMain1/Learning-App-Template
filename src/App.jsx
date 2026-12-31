@@ -4,7 +4,7 @@
  * full-screen lesson player and exam player. All progress comes from the IndexedDB-backed store
  * in utils/storage.js.
  */
-import { useCallback, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { House, Route, ChartColumn } from 'lucide-react'
 import Dashboard from './components/Dashboard.jsx'
 import SkillTree from './components/SkillTree.jsx'
@@ -12,8 +12,10 @@ import ProgressView from './components/ProgressView.jsx'
 import ReferenceView from './components/ReferenceView.jsx'
 import LessonPlayer from './components/LessonPlayer.jsx'
 import ExamPlayer from './components/ExamPlayer.jsx'
+import ConfirmSheet from './components/ui/ConfirmSheet.jsx'
 import { subscribe, getSnapshot, saveSessionPointer, getDueQuestionIds, dayKey } from './utils/storage.js'
 import { getModule, getLesson, stepIndex, examStepIndex, examsById, isExamUnlocked, moduleLabel, lessonNumber, mathId } from './utils/curriculum.js'
+import { usePWAStatus, applyUpdate } from './utils/pwa.js'
 import { labels, AppIcon, ReferenceIcon } from './utils/subject.js'
 
 const TABS = [
@@ -97,6 +99,14 @@ function sanitize(session) {
   return { ...session, queue, questionIndex }
 }
 
+/** True once there is something to lose: an answer, a card passed, or a move inside a question. */
+const hasProgress = (session) =>
+  !!session && (session.questionIndex > 0 || !!session.draft || Object.keys(session.results ?? session.answers ?? {}).length > 0)
+
+/** "Module 01 · Lesson 2: Vectors, step 7 of 19" */
+const placeIn = (session) =>
+  `${session.title}, ${session.mode === 'exam' ? 'question' : 'step'} ${Math.min(session.questionIndex + 1, session.queue.length)} of ${session.queue.length}`
+
 function Splash() {
   return (
     <div className="flex h-dvh flex-col items-center justify-center gap-3 bg-ink-900 text-slate-400">
@@ -111,48 +121,58 @@ export default function App() {
   const [tab, setTab] = useState('home')
   const [active, setActive] = useState(null) // the session being played
   const [toast, setToast] = useState(null)
+  const [replacing, setReplacing] = useState(null) // a new session waiting for the learner's yes
+  const { updateReady } = usePWAStatus()
 
   const notify = useCallback((text, tone = 'good') => {
     setToast({ text, tone, id: Date.now() })
     setTimeout(() => setToast((t) => (t && Date.now() - t.id >= 2900 ? null : t)), 3000)
   }, [])
 
+  // A new version waits for a moment when a reload costs nothing: Home, with nothing open.
+  const idle = status.ready && !active && !replacing && tab === 'home'
+  useEffect(() => {
+    if (updateReady && idle) applyUpdate()
+  }, [updateReady, idle])
+
+  const unfinished = sanitize(save?.session)
+
   const play = (session) => {
     saveSessionPointer(session)
     setActive({ ...session, key: `${session.moduleId}/${session.lessonId}/${session.startedAt}` })
+  }
+
+  /** Starts a new session. There is one resume point, so ask before it replaces unfinished work. */
+  const playNew = (session) => {
+    if (hasProgress(unfinished)) setReplacing(session)
+    else play(session)
   }
 
   const startLesson = (moduleId, lessonId) => {
     const m = getModule(moduleId)
     const l = getLesson(moduleId, lessonId)
     if (!m || !l) return
-    const existing = sanitize(save.session)
-    if (existing && existing.mode === 'lesson' && existing.moduleId === moduleId && existing.lessonId === lessonId) {
-      play(existing)
-    } else {
-      play(newLessonSession(m, l))
-    }
+    if (unfinished?.mode === 'lesson' && unfinished.moduleId === moduleId && unfinished.lessonId === lessonId) play(unfinished)
+    else playNew(newLessonSession(m, l))
   }
 
   const startReview = () => {
-    const existing = sanitize(save.session)
-    if (existing?.mode === 'review' && existing.lessonId === dayKey()) return play(existing)
+    // A review left unfinished on an earlier day carries on: its answers are not on the cards yet.
+    if (unfinished?.mode === 'review' && (unfinished.lessonId === dayKey() || hasProgress(unfinished))) return play(unfinished)
     const ids = getDueQuestionIds(save).filter((id) => stepIndex[id])
     if (!ids.length) return notify('Nothing is due for review today', 'warn')
-    play(newReviewSession(ids))
+    playNew(newReviewSession(ids))
   }
 
   const startExam = (examId) => {
     const exam = examsById[examId]
     if (!exam || !isExamUnlocked(save, exam)) return
-    const existing = sanitize(save.session)
-    if (existing?.mode === 'exam' && existing.examId === examId) return play(existing)
-    play(newExamSession(exam))
+    if (unfinished?.mode === 'exam' && unfinished.examId === examId) return play(unfinished)
+    playNew(newExamSession(exam))
   }
 
   const resume = () => {
-    const s = sanitize(save.session)
-    if (s) play(s)
+    if (unfinished) play(unfinished)
   }
 
   if (!status.ready || !save) return <Splash />
@@ -193,12 +213,30 @@ export default function App() {
     <div className="flex h-dvh flex-col bg-ink-900">
       <main className="scroll-area min-h-0 flex-1 pt-[env(safe-area-inset-top)]">
         {tab === 'home' && (
-          <Dashboard save={save} onResume={resume} onStartLesson={startLesson} onStartReview={startReview} onStartExam={startExam} onOpenMap={() => setTab('path')} />
+          <Dashboard save={save} session={unfinished} onResume={resume} onStartLesson={startLesson} onStartReview={startReview} onStartExam={startExam} onOpenMap={() => setTab('path')} />
         )}
         {tab === 'path' && <SkillTree save={save} onStartLesson={startLesson} onStartExam={startExam} />}
         {tab === 'reference' && <ReferenceView save={save} />}
         {tab === 'progress' && <ProgressView save={save} storageStatus={status} notify={notify} />}
       </main>
+
+      {replacing && unfinished && (
+        <ConfirmSheet
+          title={`You have an unfinished ${unfinished.mode}`}
+          body={`${placeIn(unfinished)}. Only one can be kept at a time, so starting ${replacing.title} erases this one and its answers so far. Finished lessons, reviews and exams are not affected.`}
+          confirmLabel={`Resume the ${unfinished.mode}`}
+          onConfirm={() => {
+            setReplacing(null)
+            resume()
+          }}
+          altLabel={`Erase it and start the ${replacing.mode}`}
+          onAlt={() => {
+            setReplacing(null)
+            play(replacing)
+          }}
+          onCancel={() => setReplacing(null)}
+        />
+      )}
 
       {toast && (
         <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-40 flex justify-center px-4">

@@ -10,6 +10,7 @@ import { examsById, examStepIndex, equationIndex } from '../utils/curriculum.js'
 import { formatDuration, pct } from '../utils/format.js'
 import { XP } from '../utils/xp.js'
 import { pickVerdict } from '../utils/plan.js'
+import { makeDraft, readDraft } from '../utils/draft.js'
 import { questionType } from '../questions/index.js'
 import { labels, ReferenceIcon } from '../utils/subject.js'
 
@@ -20,13 +21,13 @@ const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1)
  * End-of-module and end-of-phase exams. Same question types as the lessons, harder, with
  * derivations first. Exam conditions: every question once, no feedback until the end, the
  * equation sheet open at any time. Each question scores its parts (equation picks, derivation,
- * answer) and the exam passes at its pass mark. Progress is saved after every answer.
+ * answer) and the exam passes at its pass mark. Progress is saved after every pick, choice and answer.
  *
- * session: { mode: 'exam', examId, title, queue, questionIndex, answers, started, startedAt, elapsedMs }
+ * session: { mode: 'exam', examId, title, queue, questionIndex, answers, started, startedAt, elapsedMs, draft? }
  */
 export default function ExamPlayer({ session: initial, save, onExit, onRetake }) {
   const exam = examsById[initial.examId]
-  const [run, setRun] = useState(initial)
+  const [run, setRun] = useState({ ...initial, draft: undefined }) // the draft belongs to the saved pointer only
   const [summary, setSummary] = useState(null)
   const [sheet, setSheet] = useState(null)
   const [mountedAt] = useState(() => Date.now())
@@ -34,9 +35,11 @@ export default function ExamPlayer({ session: initial, save, onExit, onRetake })
   const index = run.questionIndex
   const qid = run.queue[index]
   const current = examStepIndex[qid]
+  const [draft] = useState(() => readDraft(initial, current?.step))
 
   const elapsedTotal = (r) => r.elapsedMs + (Date.now() - mountedAt)
   const persist = (r) => saveSessionPointer({ ...r, elapsedMs: elapsedTotal(r) })
+  const saveDraft = (flow) => persist({ ...run, draft: makeDraft(current.step, index, flow) })
 
   const finish = (r) => {
     const answers = r.queue.map((id) => r.answers[id]).filter(Boolean)
@@ -208,7 +211,7 @@ export default function ExamPlayer({ session: initial, save, onExit, onRetake })
         </div>
       </header>
       {current ? (
-        <QuestionFlow key={`${index}-${qid}`} step={current.step} mode="exam" onAnswer={handleAnswer} onContinue={() => {}} xpFor={noXp} />
+        <QuestionFlow key={`${index}-${qid}`} step={current.step} mode="exam" onAnswer={handleAnswer} onContinue={() => {}} xpFor={noXp} draft={index === initial.questionIndex ? draft : null} onDraft={saveDraft} />
       ) : (
         <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
           <p className="text-slate-300">Every question is answered.</p>
