@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Atom, Sigma, Ruler, Eye, ToyBrick, Tag, House } from 'lucide-react'
-import { RichText, TeX } from '../ui/MathText.jsx'
+import { RichText, Statement } from '../ui/MathText.jsx'
 import SanityCheck from '../ui/SanityCheck.jsx'
 import StepFrame, { PrimaryButton, StepChip } from './StepFrame.jsx'
 import { teaching } from '../../utils/subject.js'
@@ -27,19 +27,21 @@ function Block({ icon: Icon, title, text, color }) {
  * The explain card (default name "What, How & Why", in Feynman's plain-words style). Names come
  * from teaching.explain in src/subject/config.js. It follows the picture card, so
  * the learner already has the picture. Order: a toy model, what the operation is, what we are
- * measuring, why we care, and where you meet it in everyday life. The equation stays hidden
- * until asked for, followed by the names for the ideas and the Feynman sanity checks.
+ * measuring, why we care, and where you meet it in everyday life. The equation (or, in a subject
+ * taught in words, the key sentence in equationText) stays hidden until asked for, followed by
+ * the names for the ideas and the Feynman sanity checks.
  *
- * step (from an "intuition" step): { title, toy, what, measures, why, everyday, equation,
- *                                    equationNote, names, sanity }
+ * step (from an "intuition" step): { title, toy, what, measures, why, everyday,
+ *                                    equation | equationText, equationNote, names, sanity }
  */
 export default function MathCard({ step, onContinue }) {
-  const [revealed, setRevealed] = useState(!step.equation)
+  const hasFormula = !!(step.equation || step.equationText)
+  const [revealed, setRevealed] = useState(!hasFormula)
   const eqRef = useRef(null)
 
   useEffect(() => {
-    if (revealed && step.equation) eqRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }, [revealed, step.equation])
+    if (revealed && hasFormula) eqRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [revealed, hasFormula])
 
   const footer = revealed ? (
     <PrimaryButton onClick={() => onContinue()}>Continue</PrimaryButton>
@@ -64,10 +66,10 @@ export default function MathCard({ step, onContinue }) {
         {step.everyday && <Block icon={House} title={T.everyday} text={step.everyday} color="text-sky-300" />}
       </div>
 
-      {revealed && step.equation && (
+      {revealed && hasFormula && (
         <div ref={eqRef} className="animate-pop-in mt-5 scroll-mt-2 rounded-2xl border border-violet-400/25 bg-violet-400/10 p-4">
           <div className="text-xs font-semibold uppercase tracking-wide text-violet-300">{T.formula}</div>
-          <TeX tex={step.equation} display className="text-white" />
+          <Statement tex={step.equation} text={step.equationText} display className="text-white" textClassName="my-2 block text-lg font-medium leading-relaxed text-white" />
           {step.equationNote && (
             <p className="text-sm leading-relaxed text-slate-300">
               <RichText text={step.equationNote} />

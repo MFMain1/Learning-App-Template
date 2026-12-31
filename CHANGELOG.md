@@ -4,6 +4,15 @@ The engine is everything outside `src/subject/` and `public/`. Its version is in
 
 How the number moves: the last part goes up for a fix, the middle part for something new, and the first part when the save changes shape or an app needs a change by hand to take the update.
 
+## 1.8.0 · 31Dec2026
+
+- Three new question types, answered by tapping: sort lines into groups, put lines in order, and find the weak step. They work in lessons, reviews and exams, and closing the app keeps a half-done answer.
+- A subject can be taught in words: reference sheet entries, the explain card and the skills refreshers can hold plain sentences where they needed a formula.
+- "Your work" uses the app's own word for its reference entries.
+- The first page of an exam lists only the parts that exam scores.
+- For lesson authors: the content check runs in an app that has no lessons yet.
+- Apps that use none of this look and work as before, and the save keeps its shape.
+
 ## 1.4.1 · 31Dec2026
 
 - Docs only, nothing changes on screen: how to start a new app from the Learning-App-Template project, the subject brief (`src/subject/BRIEF.md`), and the rule for changing the save.

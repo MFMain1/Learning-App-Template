@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Compass, CircleCheck, CircleX, Square, SquareCheck, ListOrdered, ArrowRight, Zap } from 'lucide-react'
-import { RichText, TeX } from '../ui/MathText.jsx'
+import { RichText, Statement } from '../ui/MathText.jsx'
 import { EquationDiagram } from '../ui/EquationCard.jsx'
 import { StrategyList } from './EquationPanel.jsx'
 import StepFrame, { PrimaryButton, StepChip } from './StepFrame.jsx'
@@ -105,7 +105,7 @@ export default function PlanStage({ step, mode = 'lesson', stepLabel, nextLabel,
                 <span className={`mt-0.5 shrink-0 ${on ? 'text-sky-300' : 'text-slate-500'}`}>{on ? <SquareCheck size={22} /> : <Square size={22} />}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[11px] font-semibold uppercase tracking-wide text-slate-400">{eq.name}</span>
-                  <TeX tex={eq.tex} className="block overflow-x-auto text-[15px] text-white" />
+                  <Statement tex={eq.tex} text={eq.text} className="block overflow-x-auto text-[15px] text-white" />
                 </span>
                 <EquationDiagram name={eq.diagram} className="h-10 w-16" />
               </div>

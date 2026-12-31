@@ -67,7 +67,10 @@ export default {
       subtitle: 'Algebra and calculus refreshers',
       intro: 'The algebra and calculus moves that derivations use, each with what it is, why it is allowed and a small example. Inside a derivation, the hint button opens the one you need.',
       item: 'Math move',
+      // why: 'Why it is allowed', // optional: the title of the reason on each refresher
     },
+    // Optional: names shown above the tap question types. Leave out to keep these defaults.
+    // questions: { sort: 'Sort the lines', order: 'Put in order', spot: 'Find the weak step' },
     // Field names shown when a module is opened on the Path tab (from src/subject/data/curriculum.json).
     module: {
       concepts: 'Core concepts',

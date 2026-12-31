@@ -241,7 +241,7 @@ export default function QuestionFlow({ step, mode = 'lesson', onAnswer, onContin
 
   const note =
     deriveOk === false || numbersOk === false ? 'A step on the way took more than one try, so this question comes back at the end of the lesson for a second look.' : null
-  const shared = { step, exam, onAnswer: handleAnswer, onContinue, xpFor: cardXpFor, getPausedMs, chipPrefix: stages.length > 1 ? label('solve') : null, note }
+  const shared = { step, exam, onAnswer: handleAnswer, onContinue, xpFor: cardXpFor, getPausedMs, chipPrefix: stages.length > 1 ? label('solve') : null, note, ...saving }
 
   const type = questionType(step)
   if (!type) {

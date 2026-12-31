@@ -5,8 +5,14 @@
  */
 import drill from './drill.js'
 import puzzle from './puzzle.js'
+import sort from './sort.js'
+import order from './order.js'
+import spot from './spot.js'
 
 export const QUESTION_RULES = {
   drill,
   puzzle,
+  sort,
+  order,
+  spot,
 }

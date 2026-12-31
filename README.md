@@ -63,7 +63,7 @@ engine.json, CHANGELOG.md      the engine version and what each version changed
 
 - Identity: `id` (the storage key, unique per app because all apps on one GitHub Pages site share storage space), `name`, `shortName` (under the Home Screen icon), `description`, `tagline`.
 - Look: `theme.background` and `theme.phaseColors`. The accent color is in `src/subject/theme.css`, which lists ready-made palettes. Optional `theme.simColors` and `theme.diagramColors` restyle the simulation canvas and the reference sheet diagrams; leave them out to keep the default colors.
-- Words on screen: `labels.reference` (what the reference sheet is called: Equations, Key ideas, Rules, Glossary), `labels.skills` (the Math moves tab, or `enabled: false` to hide it), `labels.module` (the field names on the Path tab).
+- Words on screen: `labels.reference` (what the reference sheet is called: Equations, Key ideas, Rules, Glossary), `labels.skills` (the Math moves tab, or `enabled: false` to hide it; optional `why` renames the reason on each refresher), `labels.module` (the field names on the Path tab), optional `labels.questions` (the names above `sort`, `order` and `spot` questions, for example `{ "sort": "Sort the claims" }`).
 - Teaching styles: `teaching.hook`, `teaching.picture`, `teaching.explain`, `teaching.sanity` hold the names and section titles of the four card types. The default follows the physics app (Carlo Rovelli hook, Newton Principia picture, Feynman plain words, Feynman sanity checks).
 - Content rules: `rules` sets what `npm run check` enforces: derivation minimums by phase, exam sizes, entries per lesson, required sanity checks, the opening story length, deep dive size, and banned words.
 
@@ -100,12 +100,12 @@ Unfinished work: there is one resume point, for a lesson, a review or an exam. I
 ## Adding a module
 
 1. Create `src/subject/data/modules/moduleNN_short_name.json` with `"id": "moduleNN"` matching a slot in `src/subject/data/curriculum.json`. The sample `module01_sample.json` shows every field in use.
-2. Module `equations[]` (the reference sheet): `{ "id", "lesson", "name", "tex", "meaning", "diagram" }`, plus `derivedIn` (a step id) for an entry the learner derives. `meaning` is one line (`rules.meaningMax` characters); `diagram` is a key in `src/subject/diagrams/index.js`.
+2. Module `equations[]` (the reference sheet): `{ "id", "lesson", "name", "tex", "meaning", "diagram" }`, plus `derivedIn` (a step id) for an entry the learner derives. `meaning` is one line (`rules.meaningMax` characters); `diagram` is a key in `src/subject/diagrams/index.js`. An idea in words has `text` in place of `tex` (see "Plain words in place of formulas").
 3. Lesson `hook`: `{ "image", "wonder", "relational" }`. The image is the story (`rules.hookMaxSentences` sentences at most). No `$math$`.
 4. Lesson `deepDive`: `{ "sections": [{ "title", "body": [paragraphs] }], "reading": [{ "source", "where", "why", "url" }] }`. `where` names the chapter or section; `url` (https) is optional.
 5. Step types:
-   - `intuition` (plays as the picture card, then the explain card). Picture fields, no `$math$`: `title`, `doing` (what to try), `sim`, `geometry` `{ "see" }`. Explain fields: `what`, `measures`, `why`, `everyday` (required), optional `toy`, `equation`, `equationNote`, `names` (`[{ "term", "plain" }]`) and `sanity` (a list, required when there is an equation).
-   - Graded questions: any type registered in `src/questions/` (today `drill` and `puzzle`, described in `src/questions/drill.js` and `src/questions/puzzle.js`).
+   - `intuition` (plays as the picture card, then the explain card). Picture fields, no `$math$`: `title`, `doing` (what to try), `sim`, `geometry` `{ "see" }`. Explain fields: `what`, `measures`, `why`, `everyday` (required), optional `toy`, `equation` (or `equationText`), `equationNote`, `names` (`[{ "term", "plain" }]`) and `sanity` (a list, required when there is an equation).
+   - Graded questions: any type registered in `src/questions/` (today `drill`, `puzzle`, `sort`, `order` and `spot`; each file there describes its JSON). See "Question types" below.
    - A sanity check is `{ "kind": "limit" | "scaling", "ask", "answer" }`. The answer stays hidden until the learner taps.
 6. Strategy coaching: a keypad drill needs a `plan` (when `rules.keypadNeedsPlan` is on): `find`, `known` (list), `pick` (at least three `{ "eq", "use", "why" }` with `use` true, false or `"alt"`; at least one true and one false) and `strategy` (at least two steps). Picks may only use entries from this lesson or earlier.
    - Derivation first: `plan.derive` `{ "prompt", "choices", "answer", "steps" (TeX lines), "result" (TeX), "explanation" }`.
@@ -118,9 +118,33 @@ Unfinished work: there is one resume point, for a lesson, a review or an exam. I
 10. Inline math goes between `$...$`; backslashes are doubled in JSON (`\\frac`).
 11. Run `npm run check`, fix anything it lists, then `npm run build`.
 
+## Question types
+
+| Type | The learner | Good for |
+|---|---|---|
+| `drill` | types a number on the keypad, or picks a choice | calculations |
+| `puzzle` | reaches a goal in a simulation, matches a graph, or picks a choice | intuition and sanity checks |
+| `sort` | puts every line in a group: `groups` (2 to 4 names) and `items` (3 to 8 of `{ "text", "group", "why" }`) | the parts of an argument, or what a problem gives, wants and does not need |
+| `order` | taps the lines in order: `items` (3 to 7 of `{ "text", "why" }`, listed in the right order) | the steps of an argument or a process, events in time |
+| `spot` | taps the one line that fails: `lines` (3 to 7 of `{ "text", "why" }`) and `answer` | the weak step, the error, the risk |
+
+`sort`, `order` and `spot` need no keyboard and no dragging. A question counts as right when every line is right. After checking, every line shows its `why`, also in the exam review. The app shuffles the lines of `sort` and `order`; `spot` keeps them as written. When more than one order is right, list the others in `accept`, for example `"accept": [[1, 0, 2, 3]]` when the first two can trade places. The sample module has one of each.
+
+## Plain words in place of formulas
+
+Fields that hold a formula have a twin for a subject taught in words. Use one or the other. Plain text wraps on the phone and may hold `$inline math$`.
+
+| Where | Formula (TeX) | Plain words |
+|---|---|---|
+| Reference sheet entry | `tex` | `text` |
+| Explain card | `equation` | `equationText` |
+| Skills refresher in `mathMoves.json` | `rule`, `example` | `ruleText`, `exampleText` (a list of lines) |
+
+Keep an entry to a sentence or two: it stays on screen above every question that uses it.
+
 ## Adding a question type
 
-Question formats are plug-ins, so a subject can add its own (flashcards, short written answers, put events in order, match pairs) without touching the lesson engine. They are part of the engine, so add one in the template and copy it into the app; apps that do not use it are not affected. A type is three pieces:
+Question formats are plug-ins, so a subject can add its own (flashcards, short written answers, match pairs) without touching the lesson engine. They are part of the engine, so add one in the template and copy it into the app; apps that do not use it are not affected. A type is three pieces:
 
 1. A rules file, `src/questions/<type>.js`, plain JavaScript (the content check loads it in Node):
 
@@ -136,9 +160,9 @@ Question formats are plug-ins, so a subject can add its own (flashcards, short w
    }
    ```
 
-2. A card component in `src/components/steps/` that shows the question and reports the answer. It gets `{ step, exam, onAnswer, onContinue, xpFor, getPausedMs, chipPrefix, note, aside, work }`. Call `onAnswer({ correct, seconds, response, xp })` once when the learner commits (use `xpFor({ correct, seconds, type })` for `xp`, or 0 in an exam), and `onContinue()` when they tap Continue after the feedback. In an exam (`exam: true`) lock the answer in and show no feedback. Build it from `StepFrame`, `StepChip`, `PrimaryButton` and `Feedback` in `StepFrame.jsx` so it matches the layout.
+2. A card component in `src/components/steps/` that shows the question and reports the answer. It gets `{ step, exam, onAnswer, onContinue, xpFor, getPausedMs, chipPrefix, note, aside, work, saved, onProgress }`. Call `onAnswer({ correct, seconds, response, xp })` once when the learner commits (use `xpFor({ correct, seconds, type })` for `xp`, or 0 in an exam), and `onContinue()` when they tap Continue after the feedback. In an exam (`exam: true`) lock the answer in and show no feedback. Build it from `StepFrame`, `StepChip`, `PrimaryButton` and `Feedback` in `StepFrame.jsx` so it matches the layout. A type answered in several taps reports its half-done answer with `useReport(place, onProgress)` and starts from `saved`, so closing the app keeps it. A type answered by tapping lines can build on `TapQuestion.jsx`.
 
-3. Two registry lines: the rules file in `src/questions/rules.js` and the card in `src/questions/index.js`.
+3. Two registry lines: the rules file in `src/questions/rules.js` and the card in `src/questions/index.js`. When the answer does not fit in one line of text, add a `Review` component there (`{ step, response }`) for the exam review; it replaces `answerText` and `responseText`.
 
 Questions of the new type then get spaced review, re-queueing on a miss, the reference sheet, exams and the exam review with no other change. A question without a `plan` skips the strategy stages and goes straight to its card. For a subject without formulas, set `rules.keypadNeedsPlan`, `rules.questionsShowEquations` and `rules.equationsPerLesson` to fit.
 
