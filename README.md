@@ -29,6 +29,7 @@ Everything about one subject lives in `src/subject/` and the icons in `public/`.
 
 ```
 src/subject/                   THE SUBJECT (change these for a new app)
+  BRIEF.md                     goal, teaching voices, decisions and curriculum status, for whoever works on it next
   config.js                    name, storage id, colors, words on screen, teaching style names, content rules
   theme.css                    accent color (buttons, progress bars, active tab)
   icons.js                     the icons that stand for the subject inside the app
@@ -119,7 +120,7 @@ Unfinished work: there is one resume point, for a lesson, a review or an exam. I
 
 ## Adding a question type
 
-Question formats are plug-ins, so a subject can add its own (flashcards, short written answers, put events in order, match pairs) without touching the lesson engine. A type is three pieces:
+Question formats are plug-ins, so a subject can add its own (flashcards, short written answers, put events in order, match pairs) without touching the lesson engine. They are part of the engine, so add one in the template and copy it into the app; apps that do not use it are not affected. A type is three pieces:
 
 1. A rules file, `src/questions/<type>.js`, plain JavaScript (the content check loads it in Node):
 
