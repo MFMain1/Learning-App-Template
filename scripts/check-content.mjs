@@ -28,6 +28,8 @@
  *  12. Question types: each graded question's own rules, from src/questions/<type>.js.
  *  13. Fresh numbers: a question with "fresh" is drawn hundreds of times. Every draw has to follow its
  *      rules, fit the keypad and pass the checks above, and there have to be enough different ones.
+ *  14. Timed practice: every skill in src/subject/data/practice.json has a target time and problems with
+ *      fresh numbers, each checked the same way.
  * It also checks that every bit of TeX renders, ids are unique, simulations and diagrams exist,
  * and the wording rules hold (no em dashes, no banned words or text from rules).
  *
@@ -89,7 +91,7 @@ const TEX_KEYS = new Set(['equation', 'limit', 'tex', 'result', 'steps'])
 const errors = []
 const warnings = []
 const seenIds = new Map()
-const stats = { tex: 0, steps: 0, lessons: 0, equations: 0, examQuestions: 0, derivations: 0, guided: 0, moves: 0, numberSteps: 0, fresh: 0 }
+const stats = { tex: 0, steps: 0, lessons: 0, equations: 0, examQuestions: 0, derivations: 0, guided: 0, moves: 0, numberSteps: 0, fresh: 0, skills: 0 }
 
 const str = (v) => typeof v === 'string' && v.trim().length > 0
 const strList = (v, min = 1) => Array.isArray(v) && v.length >= min && v.every(str)
@@ -571,6 +573,42 @@ for (const ph of roadmap.phases) {
   if (written.length && !examPhases.has(ph.id)) errors.push(`src/subject/data/exams: ${ph.id} has written modules but no end-of-phase exam file`)
 }
 
+/* ---------------- timed practice ---------------- */
+
+const practiceFile = path.join(dataDir, 'practice.json')
+if (fs.existsSync(practiceFile)) {
+  let data = {}
+  try {
+    data = JSON.parse(fs.readFileSync(practiceFile, 'utf8'))
+  } catch (e) {
+    errors.push(`practice.json: not valid JSON (${e.message})`)
+  }
+  const lessonIds = new Set(modules.flatMap(({ mod }) => (mod.lessons ?? []).map((l) => l.id)))
+  const seen = new Set()
+  ;(data.skills ?? []).forEach((s, i) => {
+    stats.skills++
+    const where = `practice.json > ${s?.id ?? `skills[${i}]`}`
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(s?.id ?? '')) errors.push(`${where}: needs "id" in lowercase letters, digits and dashes (it names the skill in the saved speed record)`)
+    if (seen.has(s.id)) errors.push(`${where}: id used twice`)
+    seen.add(s.id)
+    if (!str(s.name) || s.name.length > 30) errors.push(`${where}: needs "name", 30 characters at most`)
+    if (!(s.par > 0)) errors.push(`${where}: needs "par", the seconds a practiced answer takes`)
+    if (s.lesson !== undefined && !lessonIds.has(s.lesson)) warnings.push(`${where}: lesson "${s.lesson}" is not written yet, so this skill stays closed`)
+    checkStrings({ name: s.name }, where)
+    if (!Array.isArray(s.problems) || !s.problems.length) return errors.push(`${where}: needs "problems", at least one pattern`)
+    s.problems.forEach((p, j) => {
+      const at = `${where}.problems[${j}]`
+      if (!p?.fresh) return errors.push(`${at}: needs "fresh", so every problem has new numbers`)
+      const step = checkFresh(p, at)
+      if (step) QUESTION_RULES.drill.check(step, (msg) => errors.push(`${at}: ${msg}`), { simTypes: SIM_TYPES })
+    })
+  })
+}
+if (subject.practice?.enabled) {
+  if (!stats.skills) errors.push('src/subject/config.js: practice is enabled, so src/subject/data/practice.json needs at least one skill')
+  if (subject.practice.seconds !== undefined && !(subject.practice.seconds >= 30)) errors.push('src/subject/config.js: "practice.seconds" must be 30 or more')
+}
+
 /* ---------------- subject identity ---------------- */
 
 // Every app on one GitHub Pages site shares storage space, so each needs its own "id".
@@ -602,5 +640,5 @@ if (errors.length) {
 console.log(
   `Content check passed for ${subject.name}: ${modules.length} modules, ${stats.lessons} lessons, ${stats.steps} steps and questions, ${stats.equations} sheet entries, ` +
     `${phaseExams.length + modules.length} exams (${stats.examQuestions} questions), ${stats.derivations} derivations ` +
-    `(${stats.guided} guided, ${stats.moves} moves), ${stats.numberSteps} number steps, ${stats.fresh} fresh number questions, ${mathMovesData.moves.length} math moves, ${stats.tex} math expressions.`,
+    `(${stats.guided} guided, ${stats.moves} moves), ${stats.numberSteps} number steps, ${stats.fresh} fresh number patterns, ${stats.skills} practice skills, ${mathMovesData.moves.length} math moves, ${stats.tex} math expressions.`,
 )

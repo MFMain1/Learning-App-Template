@@ -12,4 +12,6 @@ export const XP = {
   reviewComplete: 10,
   examPart: 3, // each graded part of an exam question: equation picks, derivation, answer
   examPass: 50,
+  sprintRight: 2, // each right answer in a sprint
+  sprintComplete: 10, // a sprint played to the end
 }

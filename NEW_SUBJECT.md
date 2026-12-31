@@ -62,6 +62,7 @@ Claude proposes the phases and modules, and nothing is written until you agree. 
 - Question formats (open item for every non-math subject). Math and science subjects keep the keypad drills with "pick your equations", guided derivations and number steps. Other subjects may need different formats, such as flashcards, short written answers, putting events in order or matching pairs. Each new format is a plug-in (README, "Adding a question type"), made in the template first, so the rest of the app stays the same.
 - Teaching styles. The four card types stay, but their names and voices fit the subject. Physics uses a Carlo Rovelli hook, a Newton Principia picture first, Feynman plain words and Feynman sanity checks. A history app might use a storyteller hook, a map or timeline first, plain words, and "what if" checks.
 - The reference sheet. What it holds (equations, key terms, rules, dates) and what it is called (`labels.reference`). Whether the Math moves tab stays on (`labels.skills.enabled`).
+- Timed practice. Whether the subject needs speed as well as understanding. If it does, Home gets a short sprint of fresh problems (`practice` in the config, README, "Timed practice"). Off by default.
 - Simulations. Whether every lesson opens on a touch simulation (`rules.firstStepSimulation`) and which simulations the subject needs.
 - Difficulty ramp. How many derivation-first questions per lesson, module and exam in each phase (`rules.ramp`), or none.
 

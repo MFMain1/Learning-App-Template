@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Download, Upload, ShieldCheck, Shield, Trash, Zap, BookOpen, Target, Flame, Clock, Brain, GraduationCap } from 'lucide-react'
+import { Download, Upload, ShieldCheck, Shield, Trash, Zap, BookOpen, Target, Flame, Clock, Brain, GraduationCap, Timer } from 'lucide-react'
 import { phases, phaseMastery } from '../utils/curriculum.js'
 import { exportSave, parseSaveFile, replaceSave, resetSave, getStorageEstimate } from '../utils/storage.js'
 import { formatDate, formatTime, formatDuration, pct } from '../utils/format.js'
@@ -23,7 +23,7 @@ function Tile({ icon: Icon, color, label, value }) {
 export default function ProgressView({ save, storageStatus, notify }) {
   const history = save.history
   const lessonsCompleted = Object.keys(save.lessons).length
-  const graded = history.filter((h) => h.total > 0 && h.type !== 'exam')
+  const graded = history.filter((h) => h.total > 0 && h.type !== 'exam' && !h.skills)
   const avgAccuracy = graded.length ? graded.reduce((a, h) => a + h.correct, 0) / graded.reduce((a, h) => a + h.total, 0) : null
   const fileRef = useRef(null)
   const [pending, setPending] = useState(null) // parsed import awaiting confirmation
@@ -106,7 +106,7 @@ export default function ProgressView({ save, storageStatus, notify }) {
                     h.type === 'review' ? 'bg-violet-400/15 text-violet-300' : h.type === 'exam' ? 'bg-amber-400/15 text-amber-300' : 'bg-accent-400/15 text-accent-300'
                   }`}
                 >
-                  {h.type === 'review' ? <Brain size={18} /> : h.type === 'exam' ? <GraduationCap size={18} /> : <BookOpen size={18} />}
+                  {h.type === 'review' ? <Brain size={18} /> : h.type === 'exam' ? <GraduationCap size={18} /> : h.type === 'sprint' ? <Timer size={18} /> : <BookOpen size={18} />}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-semibold text-white">{h.title}</div>

@@ -39,6 +39,7 @@ src/subject/                   THE SUBJECT (change these for a new app)
     curriculum.json            phases and module slots (the roadmap on the Path tab)
     modules/*.json             lessons, reference sheet entries and the module exam, auto-loaded
     exams/phaseN.json          end-of-phase exams, auto-loaded
+    practice.json              skills for timed practice (optional, see "Timed practice")
     mathMoves.json             skills refreshers that guided steps point to (the Math moves tab)
 public/                        favicon.svg and the PNG install icons made from it
 
@@ -64,6 +65,7 @@ engine.json, CHANGELOG.md      the engine version and what each version changed
 - Identity: `id` (the storage key, unique per app because all apps on one GitHub Pages site share storage space), `name`, `shortName` (under the Home Screen icon), `description`, `tagline`.
 - Look: `theme.background` and `theme.phaseColors`. The accent color is in `src/subject/theme.css`, which lists ready-made palettes. Optional `theme.simColors` and `theme.diagramColors` restyle the simulation canvas and the reference sheet diagrams; leave them out to keep the default colors.
 - Words on screen: `labels.reference` (what the reference sheet is called: Equations, Key ideas, Rules, Glossary), `labels.skills` (the Math moves tab, or `enabled: false` to hide it), `labels.module` (the field names on the Path tab).
+- Timed practice: `practice.enabled` turns the sprint on (off by default) and `practice.seconds` sets its length.
 - Teaching styles: `teaching.hook`, `teaching.picture`, `teaching.explain`, `teaching.sanity` hold the names and section titles of the four card types. The default follows the physics app (Carlo Rovelli hook, Newton Principia picture, Feynman plain words, Feynman sanity checks).
 - Content rules: `rules` sets what `npm run check` enforces: derivation minimums by phase, exam sizes, entries per lesson, required sanity checks, the opening story length, deep dive size, and banned words.
 
@@ -135,6 +137,31 @@ Unfinished work: there is one resume point, for a lesson, a review or an exam. I
 10. Every step id is unique across all modules (it is the spaced-repetition key). `<lessonId>-hook` and `<stepId>-math` are reserved. Never rename a graded id once it has shipped, or saved progress for it is lost.
 11. Inline math goes between `$...$`; backslashes are doubled in JSON (`\\frac`).
 12. Run `npm run check`, fix anything it lists, then `npm run build`.
+
+## Timed practice
+
+For a subject that needs speed as well as understanding, set `practice: { enabled: true, seconds: 120 }` in the config and list the skills in `src/subject/data/practice.json`. Home then shows a sprint: fresh problems from every open skill, mixed, until the time is up. A right answer moves straight on. A miss stops the clock and shows the answer and the method. The sprint picks more often the skills that are new, slow or missed, and never the same one twice in a row. It leaves an unfinished lesson alone, and closing it early keeps the answers so far.
+
+```json
+{
+  "skills": [
+    {
+      "id": "add-two-digits",
+      "name": "Adding two digits",
+      "lesson": "m01-l1",
+      "par": 6,
+      "problems": [{ "fresh": { ... }, "prompt": "{{a}} + {{b}}", "answer": "{{sum}}", "shortcut": "..." }]
+    }
+  ]
+}
+```
+
+- `id` names the skill in the saved speed record, so never rename one that has shipped.
+- `lesson` (optional): the skill opens when that lesson is finished. Without it, the skill is open from the start.
+- `par`: the seconds a practiced answer takes.
+- `problems`: one or more patterns with fresh numbers, written like a keypad or choice question without an id or a plan.
+
+Each sprint adds one entry to the history with the speed and accuracy of every skill in it (`src/utils/speed.js`). The save keeps its shape, and an older version of the app ignores the extra field.
 
 ## Adding a question type
 

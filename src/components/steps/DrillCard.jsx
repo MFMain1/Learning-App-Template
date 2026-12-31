@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Timer, Calculator } from 'lucide-react'
 import Keypad, { AnswerLine } from '../ui/Keypad.jsx'
-import { parseAnswer, finalQuestion } from '../../utils/answers.js'
+import { parseAnswer, finalQuestion, isRightNumber } from '../../utils/answers.js'
 import { seededOrder, daySeed } from '../../utils/shuffle.js'
 import { RichText } from '../ui/MathText.jsx'
 import StepFrame, { Feedback, PrimaryButton, StepChip } from './StepFrame.jsx'
@@ -82,10 +82,7 @@ export default function DrillCard({ step, onAnswer, onContinue, xpFor, aside = n
     if (hasChoices) {
       correct = choice === step.answer
     } else {
-      const v = parseAnswer(input)
-      const targets = [step.answer, ...(step.accept ?? [])]
-      const tol = step.tolerance ?? 1e-6
-      correct = targets.some((t) => Math.abs(v - t) <= tol + 1e-9 * Math.abs(t))
+      correct = isRightNumber(step, parseAnswer(input))
     }
     const response = hasChoices ? { choice } : { value: parseAnswer(input), text: input }
     const res = { correct, seconds, response, xp: exam ? 0 : xpFor({ correct, seconds, type: 'drill' }) }
