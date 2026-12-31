@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, CircleCheck, Lightbulb, PencilRuler, Calculator, Zap, Info, Eye } from 'lucide-react'
 import { RichText } from '../ui/MathText.jsx'
 import MathMoveCard from '../ui/MathMoveCard.jsx'
-import Keypad from '../ui/Keypad.jsx'
+import Keypad, { AnswerLine } from '../ui/Keypad.jsx'
 import Board from './Board.jsx'
 import { ChoiceList } from './DrillCard.jsx'
 import StepFrame, { PrimaryButton, StepChip } from './StepFrame.jsx'
@@ -61,6 +61,15 @@ export default function LadderStage({ seed, kind, rungs, start = [], goal = null
   // An answer is kept once it is right. Half-typed digits are not, so typing never writes to storage.
   useReport({ index, lines, firstTry, choice: solved ? choice : null, input: solved ? input : '', crossed: [...crossed], wrong, hintLevel, shown, solved }, onProgress)
 
+  // The board grows with every step and the pinned keypad leaves less room, so bring the new
+  // question, or the hint just opened, into view.
+  const askRef = useRef(null)
+  const hintsRef = useRef(null)
+  useEffect(() => {
+    const target = hintLevel > 0 ? hintsRef.current?.lastElementChild : askRef.current
+    if (!solved) target?.scrollIntoView({ block: 'nearest' })
+  }, [index, hintLevel, solved])
+
   const rung = rungs[index]
   const last = index === rungs.length - 1
   const hasChoices = Array.isArray(rung.choices)
@@ -112,6 +121,13 @@ export default function LadderStage({ seed, kind, rungs, start = [], goal = null
   }
 
   const gotItFirst = solved && firstTry[firstTry.length - 1]
+  const tryAgain = wrong > 0 && !solved && (
+    <div className={`flex items-center gap-2 rounded-xl bg-amber-400/10 px-3 py-2 text-sm text-amber-100 ${hasChoices ? 'mt-3' : 'mb-2'}`} role="status">
+      <Info size={16} className="shrink-0 text-amber-300" />
+      {hasChoices ? 'Not that one. Try again' : 'Not yet. Try again'}
+      {hintLevel < hints.length ? ', or open a hint.' : '.'}
+    </div>
+  )
   const footer = solved ? (
     <>
       <div className="scroll-area mb-3 max-h-[34dvh] rounded-2xl border border-emerald-400/30 bg-emerald-400/10 p-4" role="status">
@@ -142,14 +158,32 @@ export default function LadderStage({ seed, kind, rungs, start = [], goal = null
         {last ? nextLabel : derive ? 'Next move' : 'Next number'} <ArrowRight size={18} />
       </PrimaryButton>
     </>
-  ) : (
+  ) : hasChoices ? (
     <PrimaryButton onClick={check} disabled={!ready}>
       Check
     </PrimaryButton>
+  ) : (
+    <>
+      {tryAgain}
+      {wrong >= SHOW_ME_AFTER && hintLevel >= hints.length && (
+        <div className="mb-2">
+          {shown ? (
+            <p className="rounded-xl bg-white/5 px-3 py-2 text-sm text-slate-200">
+              It is <RichText text={answerText(rung)} className="font-semibold text-white" />. Type it in to carry on.
+            </p>
+          ) : (
+            <button type="button" onClick={() => setShown(true)} className="flex min-h-11 items-center gap-1.5 rounded-full bg-white/5 px-4 text-sm font-semibold text-slate-200">
+              <Eye size={16} /> Show me the number
+            </button>
+          )}
+        </div>
+      )}
+      <Keypad value={input} onChange={setInput} unit={rung.unit} placeholder="Type the number" tone={wrong > 0 ? 'border-amber-400/50 text-white' : undefined} ready={ready} onCheck={check} />
+    </>
   )
 
   return (
-    <StepFrame footer={footer}>
+    <StepFrame footer={footer} keypad={!hasChoices && !solved}>
       <StepChip icon={derive ? PencilRuler : Calculator} label={`${stepLabel} · ${title}`} color={derive ? 'text-violet-300' : 'text-amber-300'} />
       {work}
       <Board
@@ -173,7 +207,7 @@ export default function LadderStage({ seed, kind, rungs, start = [], goal = null
           ))}
         </div>
       </div>
-      <p className="mt-2 text-lg font-medium leading-relaxed text-white">
+      <p ref={askRef} className="mt-2 scroll-mb-16 scroll-mt-16 text-lg font-medium leading-relaxed text-white">
         <RichText text={rung.ask} />
       </p>
 
@@ -197,7 +231,7 @@ export default function LadderStage({ seed, kind, rungs, start = [], goal = null
       )}
 
       {open.length > 0 && !solved && (
-        <div className="mt-3 space-y-2">
+        <div ref={hintsRef} className="mt-3 space-y-2 *:scroll-mb-4">
           {open.map((h) =>
             h === 'nudge' ? (
               <div key={h} className="animate-pop-in flex gap-2 rounded-2xl border border-amber-300/20 bg-amber-300/[0.07] p-3 text-sm leading-relaxed text-slate-100">
@@ -224,43 +258,13 @@ export default function LadderStage({ seed, kind, rungs, start = [], goal = null
         </div>
       )}
 
-      {wrong > 0 && !solved && (
-        <div className="mt-3 flex items-center gap-2 rounded-xl bg-amber-400/10 px-3 py-2 text-sm text-amber-100" role="status">
-          <Info size={16} className="shrink-0 text-amber-300" />
-          {hasChoices ? 'Not that one. Try again' : 'Not yet. Try again'}
-          {hintLevel < hints.length ? ', or open a hint.' : '.'}
-        </div>
-      )}
+      {hasChoices && tryAgain}
 
       <div className="mt-4">
         {hasChoices ? (
           <ChoiceList key={index} choices={rung.choices} selected={choice} onSelect={setChoice} locked={solved} answer={rung.answer} crossed={crossed} seed={`${seed}-${kind}-${index}`} />
         ) : (
-          <>
-            <div
-              className={`mb-3 flex min-h-14 items-center justify-between rounded-2xl border px-4 text-2xl font-semibold tabular-nums ${
-                solved ? 'border-emerald-400/50 text-emerald-200' : wrong > 0 ? 'border-amber-400/50 text-white' : 'border-white/10 text-white'
-              }`}
-              aria-live="polite"
-            >
-              <span className={input ? '' : 'text-base font-normal text-slate-500'}>{input || 'Type the number'}</span>
-              {rung.unit && <span className="text-base font-medium text-slate-400">{rung.unit}</span>}
-            </div>
-            {!solved && wrong >= SHOW_ME_AFTER && hintLevel >= hints.length && (
-              <div className="mb-3">
-                {shown ? (
-                  <p className="rounded-xl bg-white/5 px-3 py-2 text-sm text-slate-200">
-                    It is <RichText text={answerText(rung)} className="font-semibold text-white" />. Type it in to carry on.
-                  </p>
-                ) : (
-                  <button type="button" onClick={() => setShown(true)} className="flex min-h-11 items-center gap-1.5 rounded-full bg-white/5 px-4 text-sm font-semibold text-slate-200">
-                    <Eye size={16} /> Show me the number
-                  </button>
-                )}
-              </div>
-            )}
-            <Keypad value={input} onChange={setInput} disabled={solved} />
-          </>
+          solved && <AnswerLine value={input} unit={rung.unit} tone="border-emerald-400/50 text-emerald-200" />
         )}
       </div>
     </StepFrame>

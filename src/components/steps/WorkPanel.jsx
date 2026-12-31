@@ -45,7 +45,7 @@ export default function WorkPanel({ work, view, setView, sticky = true }) {
           <ChevronDown size={18} className={`shrink-0 text-slate-400 transition ${view.open ? 'rotate-180' : ''}`} />
         </button>
         {view.open && (
-          <div className="scroll-area max-h-[40dvh] space-y-2.5 px-3 pb-3 text-sm">
+          <div className="scroll-area max-h-[var(--work-max,40dvh)] space-y-2.5 px-3 pb-3 text-sm">
             {work.problem && (
               <p className="leading-relaxed text-slate-100">
                 <RichText text={work.problem} />

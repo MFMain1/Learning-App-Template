@@ -84,6 +84,8 @@ Graded questions with a `plan` play in up to four stages:
 3. Work the numbers (with `plan.numbers`, lessons only): the arithmetic in small keypad steps.
 4. The answer.
 
+Number answers use the app's own keypad, pinned at the bottom with its Check key, so typing never needs a scroll (`src/components/ui/Keypad.jsx`; a card that shows it sets `keypad` on `StepFrame`).
+
 From stage 2 on, a "Your work" panel stays pinned at the top: the problem, what you want and know, the entries, the derivation and every number found. A question counts as right on the first try only when the answer and every move and number step were right on the first try; otherwise it comes back at the end of the lesson. Choices show in a shuffled order fixed per question and day.
 
 The reference tab (and the header button inside any lesson or exam) opens the reference sheet: each entry is a formula or idea, a one-line meaning and a diagram. An entry joins the sheet when its lesson is finished. Every lesson also has a deep dive: offline sections plus specific chapters to read.

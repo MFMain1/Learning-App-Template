@@ -4,6 +4,12 @@ The engine is everything outside `src/subject/` and `public/`. Its version is in
 
 How the number moves: the last part goes up for a fix, the middle part for something new, and the first part when the save changes shape or an app needs a change by hand to take the update.
 
+## 1.4.0 · 31Dec2026
+
+- The whole number keypad stays on screen while you answer, on a 6.1-inch iPhone and smaller. The problem scrolls above it.
+- Check is the bottom right key of the keypad. Clear is the small x next to the number.
+- "Your work" takes less height while the keypad is open, so the question stays in view.
+
 ## 1.3.0 · 31Dec2026
 
 - Home shows the right day when the app was left open overnight: the date, the streak and the reviews that are due.
