@@ -2,10 +2,13 @@ import { CircleCheck, CircleExclamationPoint, Zap } from 'lucide-react'
 import { RichText } from '../ui/MathText.jsx'
 import SanityCheck from '../ui/SanityCheck.jsx'
 
-/** Layout for one lesson step: scrolling content, plus a footer pinned in the thumb zone. */
-export default function StepFrame({ children, footer }) {
+/**
+ * Layout for one lesson step: scrolling content, plus a footer pinned in the thumb zone.
+ * keypad: the footer holds the number pad, so "Your work" takes less height to leave the question in view.
+ */
+export default function StepFrame({ children, footer, keypad = false }) {
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col" style={keypad ? { '--work-max': '24dvh' } : undefined}>
       <div className="scroll-area min-h-0 flex-1 px-4 pb-6 pt-1">
         <div className="animate-pop-in mx-auto max-w-xl">{children}</div>
       </div>
