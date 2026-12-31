@@ -19,3 +19,9 @@ export function finalQuestion(prompt = '') {
   // Keep any notes after the question, such as "Use π ≈ 3." or "(Positive means toward larger x.)"
   return i >= 0 ? parts.slice(i).join(' ').trim() : null
 }
+
+/** Is this number a right answer to a keypad question ("answer", "accept", "tolerance")? */
+export function isRightNumber(step, v) {
+  const tol = step.tolerance ?? 1e-6
+  return [step.answer, ...(step.accept ?? [])].some((t) => Math.abs(v - t) <= tol + 1e-9 * Math.abs(t))
+}

@@ -12,6 +12,7 @@ import ProgressView from './components/ProgressView.jsx'
 import ReferenceView from './components/ReferenceView.jsx'
 import LessonPlayer from './components/LessonPlayer.jsx'
 import ExamPlayer from './components/ExamPlayer.jsx'
+import PracticePlayer from './components/PracticePlayer.jsx'
 import ConfirmSheet from './components/ui/ConfirmSheet.jsx'
 import { subscribe, getSnapshot, saveSessionPointer, getDueQuestionIds, dayKey } from './utils/storage.js'
 import { getModule, getLesson, stepIndex, isKnownQuestion, examStepIndex, examsById, isExamUnlocked, moduleLabel, lessonNumber, mathId } from './utils/curriculum.js'
@@ -177,7 +178,12 @@ export default function App() {
     if (unfinished) play(unfinished)
   }
 
+  // A sprint keeps no resume point, so it leaves an unfinished lesson alone and never asks first.
+  const startSprint = () => setActive({ mode: 'sprint', key: `sprint/${Date.now()}` })
+
   if (!status.ready || !save) return <Splash />
+
+  if (active?.mode === 'sprint') return <PracticePlayer key={active.key} save={save} onExit={() => setActive(null)} onAgain={startSprint} />
 
   if (active?.mode === 'exam') {
     return (
@@ -215,7 +221,7 @@ export default function App() {
     <div className="flex h-dvh flex-col bg-ink-900">
       <main className="scroll-area min-h-0 flex-1 pt-[env(safe-area-inset-top)]">
         {tab === 'home' && (
-          <Dashboard save={save} today={today} session={unfinished} onResume={resume} onStartLesson={startLesson} onStartReview={startReview} onStartExam={startExam} onOpenMap={() => setTab('path')} />
+          <Dashboard save={save} today={today} session={unfinished} onResume={resume} onStartLesson={startLesson} onStartReview={startReview} onStartExam={startExam} onStartSprint={startSprint} onOpenMap={() => setTab('path')} />
         )}
         {tab === 'path' && <SkillTree save={save} onStartLesson={startLesson} onStartExam={startExam} />}
         {tab === 'reference' && <ReferenceView save={save} />}

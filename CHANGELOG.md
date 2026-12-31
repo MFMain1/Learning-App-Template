@@ -4,6 +4,12 @@ The engine is everything outside `src/subject/` and `public/`. Its version is in
 
 How the number moves: the last part goes up for a fix, the middle part for something new, and the first part when the save changes shape or an app needs a change by hand to take the update.
 
+## 1.6.0 · 31Dec2026
+
+- New, off by default: a timed sprint on Home. It mixes fresh problems from the skills you have learned for 2 minutes. A miss stops the clock and shows the method. Closing it early keeps the answers so far, and an unfinished lesson stays where it was.
+- Each sprint is saved with the speed and accuracy of every skill in it.
+- Apps that leave `practice` out of their config look and behave as before.
+
 ## 1.5.0 · 31Dec2026
 
 - A question can draw fresh numbers every time it is asked: in reviews, on a second look after a miss, when a lesson is repeated and when an exam is retaken. Closing the app in the middle keeps the same numbers.

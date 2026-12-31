@@ -1,0 +1,51 @@
+{
+ "skills": [
+  {
+   "id": "add-two-digits",
+   "name": "Adding two digits",
+   "par": 6,
+   "problems": [
+    {
+     "fresh": { "numbers": { "a": [12, 89], "b": [12, 89] }, "let": { "sum": "a + b" }, "where": ["a % 10 + b % 10 >= 10"] },
+     "prompt": "{{a}} + {{b}}",
+     "answer": "{{sum}}",
+     "shortcut": "Tens first: {{a}} + {{b - b % 10}} is {{a + b - b % 10}}. Then {{b % 10}} more is {{sum}}."
+    }
+   ]
+  },
+  {
+   "id": "times-near-ten",
+   "name": "Times 9 and 11",
+   "par": 5,
+   "problems": [
+    {
+     "fresh": { "numbers": { "a": [12, 60] }, "where": ["a % 10 != 0"] },
+     "prompt": "{{a}} × 9",
+     "answer": "{{a * 9}}",
+     "shortcut": "Ten of them is {{a * 10}}. Take one away: {{a * 9}}."
+    },
+    {
+     "fresh": { "numbers": { "a": [12, 60] }, "where": ["a % 10 != 0"] },
+     "prompt": "{{a}} × 11",
+     "answer": "{{a * 11}}",
+     "shortcut": "Ten of them is {{a * 10}}. Add one more: {{a * 11}}."
+    }
+   ]
+  },
+  {
+   "id": "slope",
+   "name": "Velocity from two positions",
+   "lesson": "m01-l1",
+   "par": 10,
+   "problems": [
+    {
+     "fresh": { "numbers": { "start": [1, 20], "v": [2, 9], "t": [2, 6] }, "let": { "end": "start + v * t" } },
+     "prompt": "From $x = {{start}}$ m to $x = {{end}}$ m in {{t}} s at steady speed. What is the velocity?",
+     "answer": "{{v}}",
+     "unit": "m/s",
+     "shortcut": "The gain is {{end - start}} m. Shared over {{t}} s that is {{v}} m/s."
+    }
+   ]
+  }
+ ]
+}
